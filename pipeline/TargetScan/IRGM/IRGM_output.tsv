@@ -1,0 +1,8 @@
+a_Gene_ID	miRNA_family_ID	species_ID	MSA_start	MSA_end	UTR_start	UTR_end	Group_num	Site_type	miRNA in this species	Group_type	Species_in_this_group	Species_in_this_group_with_this_site_type	ORF_overlap
+IRGM	miR-196-5p	10116	406	411	406	411	1	6mer	x	6mer	10116		0
+IRGM	miR-196-5p	9606	443	449	308	314	2	7mer-m8	x	7mer-m8	9606		0
+IRGM	miR-1964-5p	10090	120	127	114	121	3	8mer-1a	x	8mer-1a	10090		0
+IRGM	miR-1969	10090	1213	1219	1207	1213	4	7mer-m8	x	7mer-m8	10090		0
+IRGM	miR-196a-3p	10116	1168	1174	1168	1174	5	7mer-1a	x	7mer-1a	10116		0
+IRGM	miR-196b-3p	10090	525	530	519	524	6	6mer	x	6mer	10090		0
+IRGM	miR-196b-3p	10116	1213	1218	1213	1218	7	6mer	x	6mer	10116		0
