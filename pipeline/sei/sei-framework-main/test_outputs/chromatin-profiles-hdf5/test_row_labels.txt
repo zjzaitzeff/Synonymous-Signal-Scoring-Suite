@@ -1,0 +1,1 @@
+index	chrom	start	end	strand	contains_unk
