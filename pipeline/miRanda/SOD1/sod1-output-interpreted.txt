@@ -1,0 +1,54 @@
+SOD1mutantBoth vs SOD1mutantNonSynonymousOnly
+	unique to SOD1mutantBoth: (4) [('miR-3074-5p', 142.0), ('miR-3193', 145.0), ('miR-7053-3p', 147.0), ('miR-7371h-3p', 142.0)]
+	unique to SOD1mutantNonSynonymousOnly: (5) [('miR-2115-5p', 140.0), ('miR-6505-3p', 145.0), ('miR-7343-3p', 144.0), ('miR-7362-5p', 150.0), ('miR-8841', 152.0)]
+	miR-141-5p || SOD1mutantBoth: 150.0 || SOD1mutantNonSynonymousOnly: 141.0 || diff: 9.0
+	miR-2340 || SOD1mutantBoth: 151.0 || SOD1mutantNonSynonymousOnly: 150.0 || diff: 1.0
+	miR-3083-3p || SOD1mutantBoth: 143.0 || SOD1mutantNonSynonymousOnly: 151.0 || diff: -8.0
+
+SOD1mutantBoth vs SOD1mutantSynonymousOnly
+	unique to SOD1mutantBoth: (4) [('miR-3083-3p', 143.0), ('miR-513', 143.0), ('miR-7342-3p', 144.0), ('miR-7371h-3p', 142.0)]
+	unique to SOD1mutantSynonymousOnly: (3) [('miR-140-3p.1', 140.0), ('miR-192-3p', 141.0), ('miR-677-3p', 160.0)]
+	miR-125b-2-3p || SOD1mutantBoth: 146.0 || SOD1mutantSynonymousOnly: 144.0 || diff: 2.0
+	miR-140 || SOD1mutantBoth: 141.0 || SOD1mutantSynonymousOnly: 140.0 || diff: 1.0
+	miR-140-3p || SOD1mutantBoth: 141.0 || SOD1mutantSynonymousOnly: 145.0 || diff: -4.0
+	miR-140-3p.2 || SOD1mutantBoth: 141.0 || SOD1mutantSynonymousOnly: 145.0 || diff: -4.0
+	miR-140-3p.2/497 || SOD1mutantBoth: 141.0 || SOD1mutantSynonymousOnly: 145.0 || diff: -4.0
+
+SOD1mutantBoth vs SOD1wild
+	unique to SOD1mutantBoth: (7) [('miR-3074-5p', 142.0), ('miR-3083-3p', 143.0), ('miR-3193', 145.0), ('miR-513', 143.0), ('miR-7053-3p', 147.0), ('miR-7342-3p', 144.0), ('miR-7371h-3p', 142.0)]
+	unique to SOD1wild: (8) [('miR-140-3p.1', 140.0), ('miR-192-3p', 141.0), ('miR-2115-5p', 140.0), ('miR-6505-3p', 145.0), ('miR-677-3p', 152.0), ('miR-7343-3p', 144.0), ('miR-7362-5p', 150.0), ('miR-8841', 152.0)]
+	miR-125b-2-3p || SOD1mutantBoth: 146.0 || SOD1wild: 144.0 || diff: 2.0
+	miR-140 || SOD1mutantBoth: 141.0 || SOD1wild: 140.0 || diff: 1.0
+	miR-140-3p || SOD1mutantBoth: 141.0 || SOD1wild: 145.0 || diff: -4.0
+	miR-140-3p.2 || SOD1mutantBoth: 141.0 || SOD1wild: 145.0 || diff: -4.0
+	miR-140-3p.2/497 || SOD1mutantBoth: 141.0 || SOD1wild: 145.0 || diff: -4.0
+	miR-141-5p || SOD1mutantBoth: 150.0 || SOD1wild: 141.0 || diff: 9.0
+	miR-2340 || SOD1mutantBoth: 151.0 || SOD1wild: 150.0 || diff: 1.0
+
+SOD1mutantNonSynonymousOnly vs SOD1mutantSynonymousOnly
+	unique to SOD1mutantNonSynonymousOnly: (8) [('miR-2115-5p', 140.0), ('miR-3083-3p', 151.0), ('miR-513', 143.0), ('miR-6505-3p', 145.0), ('miR-7342-3p', 144.0), ('miR-7343-3p', 144.0), ('miR-7362-5p', 150.0), ('miR-8841', 152.0)]
+	unique to SOD1mutantSynonymousOnly: (6) [('miR-140-3p.1', 140.0), ('miR-192-3p', 141.0), ('miR-3074-5p', 142.0), ('miR-3193', 145.0), ('miR-677-3p', 160.0), ('miR-7053-3p', 147.0)]
+	miR-125b-2-3p || SOD1mutantNonSynonymousOnly: 146.0 || SOD1mutantSynonymousOnly: 144.0 || diff: 2.0
+	miR-140 || SOD1mutantNonSynonymousOnly: 141.0 || SOD1mutantSynonymousOnly: 140.0 || diff: 1.0
+	miR-140-3p || SOD1mutantNonSynonymousOnly: 141.0 || SOD1mutantSynonymousOnly: 145.0 || diff: -4.0
+	miR-140-3p.2 || SOD1mutantNonSynonymousOnly: 141.0 || SOD1mutantSynonymousOnly: 145.0 || diff: -4.0
+	miR-140-3p.2/497 || SOD1mutantNonSynonymousOnly: 141.0 || SOD1mutantSynonymousOnly: 145.0 || diff: -4.0
+	miR-141-5p || SOD1mutantNonSynonymousOnly: 141.0 || SOD1mutantSynonymousOnly: 150.0 || diff: -9.0
+	miR-2340 || SOD1mutantNonSynonymousOnly: 150.0 || SOD1mutantSynonymousOnly: 151.0 || diff: -1.0
+
+SOD1mutantNonSynonymousOnly vs SOD1wild
+	unique to SOD1mutantNonSynonymousOnly: (3) [('miR-3083-3p', 151.0), ('miR-513', 143.0), ('miR-7342-3p', 144.0)]
+	unique to SOD1wild: (3) [('miR-140-3p.1', 140.0), ('miR-192-3p', 141.0), ('miR-677-3p', 152.0)]
+	miR-125b-2-3p || SOD1mutantNonSynonymousOnly: 146.0 || SOD1wild: 144.0 || diff: 2.0
+	miR-140 || SOD1mutantNonSynonymousOnly: 141.0 || SOD1wild: 140.0 || diff: 1.0
+	miR-140-3p || SOD1mutantNonSynonymousOnly: 141.0 || SOD1wild: 145.0 || diff: -4.0
+	miR-140-3p.2 || SOD1mutantNonSynonymousOnly: 141.0 || SOD1wild: 145.0 || diff: -4.0
+	miR-140-3p.2/497 || SOD1mutantNonSynonymousOnly: 141.0 || SOD1wild: 145.0 || diff: -4.0
+
+SOD1mutantSynonymousOnly vs SOD1wild
+	unique to SOD1mutantSynonymousOnly: (3) [('miR-3074-5p', 142.0), ('miR-3193', 145.0), ('miR-7053-3p', 147.0)]
+	unique to SOD1wild: (5) [('miR-2115-5p', 140.0), ('miR-6505-3p', 145.0), ('miR-7343-3p', 144.0), ('miR-7362-5p', 150.0), ('miR-8841', 152.0)]
+	miR-141-5p || SOD1mutantSynonymousOnly: 150.0 || SOD1wild: 141.0 || diff: 9.0
+	miR-2340 || SOD1mutantSynonymousOnly: 151.0 || SOD1wild: 150.0 || diff: 1.0
+	miR-677-3p || SOD1mutantSynonymousOnly: 160.0 || SOD1wild: 152.0 || diff: 8.0
+
