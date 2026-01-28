@@ -1,4 +1,0 @@
-chrom	pos	name	ref	alt	strand	ref_match	contains_unk
-chr11	47413435	.	G	A	+	True	False
-chr11	47413435	.	G	T	+	True	False
-chr5	1293971	.	C	T	+	True	False
