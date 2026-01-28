@@ -9,9 +9,17 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Miniconda
-RUN wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O miniconda.sh && \
-    bash miniconda.sh -b -p /opt/conda && \
-    rm miniconda.sh
+# TODO add other architectures here
+ARG TARGETARCH
+RUN set -eux; \
+      case "$TARGETARCH" in \
+        "amd64")  MINICONDA=Miniconda3-latest-Linux-x86_64.sh ;; \
+        "arm64")  MINICONDA=Miniconda3-latest-Linux-aarch64.sh ;; \
+        *) echo "Unsupported architecture: $TARGETARCH" && exit 1 ;; \
+      esac && \
+      wget "https://repo.anaconda.com/miniconda/${MINICONDA}" -O miniconda.sh && \
+      bash miniconda.sh -b -p /opt/conda && \
+      rm miniconda.sh
 
 ENV PATH="/opt/conda/bin:${PATH}"
 
@@ -22,7 +30,7 @@ RUN conda tos accept --override-channels --channel https://repo.anaconda.com/pkg
 RUN conda create -y -n vienna_env \
     -c conda-forge \
     -c bioconda \
-    python=3.10 \
+    python=3.12.2 \
     "numpy<2" \
     viennarna \
     miranda && \
