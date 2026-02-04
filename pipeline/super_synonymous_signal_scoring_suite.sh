@@ -23,15 +23,60 @@
 # TIME_PER_VARIANT="00:30:00"
 
 INPUT_FILE=${1:-"inputs/syn_variants.vcf"}
-INPUTS_FOLDER=${2:-"outputs/inputs"}
-OUTPUTS_FOLDER=${3:-"outputs"}
-MOTIF_FILE=${4:-"ref/miR_Family_Info_Human.fa"}
-truncate_mRNA_num=${5:-500}
-CLINVAR_VCF=${6:-""}
-SLURM=${7:-True}
-TIME_PER_VARIANT=${8:-"00:30:00"}
+OUTPUTS_FOLDER=${2:-"outputs"}
+INPUTS_FOLDER="$OUTPUTS_FOLDER/inputs"
+RESULTS_FOLDER="$OUTPUTS_FOLDER/results"
+MOTIF_FILE=${3:-"ref/miR_Family_Info_Human.fa"}
+truncate_mRNA_num=${4:-500}
+CLINVAR_VCF=${5:-""}
+SLURM=${6:-False}
+TIME_PER_VARIANT=${7:-"00:30:00"}
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# TODO
+# if input is just a VCF (not vcf.gz), run this on it:
+# bash bgzip_and_index.sh ./inputs/syn_variants.vcf
+BG_INPUT_FILE=""
+
+if [[ "$INPUT_FILE" == *.vcf ]]; then
+    echo "bgzipping VCF"
+    bgzip -c "$INPUT_FILE" > "${INPUT_FILE}.gz"
+    tabix -p vcf "${INPUT_FILE}.gz"
+    BG_INPUT_FILE="${INPUT_FILE}.gz"
+
+elif [[ "$INPUT_FILE" == *.vcf.gz ]]; then
+    if tabix -H "$INPUT_FILE" >/dev/null 2>&1; then
+        echo "VCF already bgzipped"
+        BG_INPUT_FILE="$INPUT_FILE"
+    else
+        echo "VCF is gzip but not bgzip — re-compressing"
+        gunzip -c "$INPUT_FILE" | bgzip -c > "${INPUT_FILE}.bgz"
+        tabix -p vcf "${INPUT_FILE}.bgz"
+        BG_INPUT_FILE="${INPUT_FILE}.bgz"
+    fi
+
+elif [[ "$INPUT_FILE" == *.vcf.bgz ]]; then
+    echo "VCF already bgzipped (.bgz)"
+    BG_INPUT_FILE="$INPUT_FILE"
+
+else
+    echo "Unsupported VCF format: $INPUT_FILE" >&2
+    exit 1
+fi
+
+if [[ -z "$BG_INPUT_FILE" ]]; then
+    echo "FATAL: BG_INPUT_FILE not set" >&2
+    exit 1
+fi
+# TODO
+# implement vcf2fasta here
+# change command line arguments to match user settings
+python vcf2fasta.py --vcf "inputs/syn_variants.vcf.gz" --fasta "ref/GCF_000001405.40_GRCh38.p14_genomic.fna" --gff "ref/GCF_000001405.40_genomic.gff" --out "outputs/inputs" --feat "mRNA,CDS" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
+
+# TODO
+# copy single variant VCFs using this command, after changing the arguments
+# python prep_single_variant_vcfs.py ./inputs/syn_variants.vcf ./outputs/inputs
 
 # loop through each directory in inputs
 for INPUT_DIR in $INPUTS_FOLDER/*; do
