@@ -11,10 +11,8 @@ require "$scriptDir/load_args.pl";
 require "$scriptDir/sequence_helpers.pl";
 require "$scriptDir/format_number.pl";
 
-# my $RNAHYBRID_EXE_DIR = "$scriptDir/../Bin/RNAHybrid/RNAhybrid-2.1/src";
 # my $RNAddG_EXE_DIR 		= "$scriptDir/../Bin/ViennaRNA/ViennaRNA-1.6/Progs/";
 # chat told me to switch above to this so that this would work in my enviornment. I don't believe it but science is experimenting... -z
-my $RNAHYBRID_EXE_DIR = "$ENV{CONDA_PREFIX}/bin";
 my $RNAddG_EXE_DIR    = "$ENV{CONDA_PREFIX}/bin";
 
 
@@ -145,7 +143,7 @@ sub getdGduplexes {
 
 	# Call RNAduplex and extract result dGs and length
 	
-	my $cmd = "$RNAddG_EXE_DIR/RNAduplex -5 0 < tmp_seqfile1";
+	my $cmd = "$RNAddG_EXE_DIR/RNAduplex -e 5 < tmp_seqfile1";
 	print STDERR "Calling RNAduplex with " . @inArray . " targets... ";
 
 	my $result_of_cmd = `$cmd`;
