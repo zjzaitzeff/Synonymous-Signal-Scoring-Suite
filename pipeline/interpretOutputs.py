@@ -82,7 +82,7 @@ def parseSingleMiRandaScan(mRNAsToMiRNAs, mRNAsToMiRNAsToScores, inf, line):
 def parseMiRandaOutput(path):
     mRNAsToMiRNAs = {}
     mRNAsToMiRNAsToScores = {}
-    with open(miRandaOutputPath) as inf:
+    with open(path) as inf:
         line = inf.readline()
         while line:
             if line.startswith("Performing Scan:") or line.startswith("Scores for this hit:"):
@@ -252,6 +252,7 @@ if __name__ == "__main__":
                 inputFileOrderedmRNAs.append(mRNA)
 
     miRandaOutputPath = path.join(outputFolder, "miRanda_output.txt")
+    miRandamRNAsToMiRNAs = ""
     if path.exists(miRandaOutputPath):
         miRandaInterpretedResultsPath = path.join(outputFolder, "PLX_miRanda_output_interpreted.txt")
         # TODO update this to include scores
@@ -262,6 +263,7 @@ if __name__ == "__main__":
         print(f"WARNING: skipping miRanda interpretation. No results at: {miRandaOutputPath}")
 
     pitaOutputPath = path.join(outputFolder, "_pita_results.tab")
+    pitamRNAsToMiRNAs = ""
     if path.exists(pitaOutputPath):
         pitaInterpretedResultsPath = path.join(outputFolder, "PLX_pita_output_interpreted.txt")
         pitamRNAsToMiRNAs, pitaMRNAsToMiRNAsToScores = parsePITAOutput(pitaOutputPath)
@@ -271,6 +273,7 @@ if __name__ == "__main__":
         print(f"WARNING: skipping PITA interpretation. No results at: {pitaOutputPath}")
 
     targetScanOutputPath = path.join(outputFolder, "targetscan_output.tsv")
+    targetScanmRNAsToMiRNAs = ""
     if path.exists(targetScanOutputPath):
         targetScanInterpretedResultsPath = path.join(outputFolder, "PLX_targetscan_output_interpreted.txt")
         targetScanmRNAsToMiRNAs = parseTargetScanOutput(targetScanOutputPath)
@@ -278,22 +281,6 @@ if __name__ == "__main__":
         print("finished interpreting TargetScan output")
     else:
         print(f"WARNING: skipping TargetScan interpretation. No results at: {targetScanOutputPath}")
-    
-    # paccmitLogPath = path.join(outputFolder, "paccmit.log")
-    # if path.exists(paccmitLogPath):
-    #     paccmitInterpretedResultsPath = path.join(outputFolder, "PLX_paccmit_output_interpreted.txt")
-    #     # check the log file to see if there were any results
-    #     resultsFileName = paccmitGetResultsFileName(paccmitLogPath)
-    #     if resultsFileName:
-    #         paccmitOutputPath = path.join(outputFolder, resultsFileName)
-    #         paccmitmRNAsToMiRNAs, paccmitMRNAsToMiRNAsToScores = parsePACCMITOutput(paccmitOutputPath)
-    #     else:
-    #         paccmitmRNAsToMiRNAs = {}
-    #         paccmitMRNAsToMiRNAsToScores = {}
-    #     interpretResults(inputFileOrderedmRNAs, paccmitmRNAsToMiRNAs, paccmitMRNAsToMiRNAsToScores, paccmitInterpretedResultsPath)
-    #     print("finished interpreting PACCMIT output")
-    # else:
-    #     print(f"WARNING: skipping PACCMIT interpretation. No results at: {paccmitLogPath}")
     
     # get prediction overlaps between the tools
     # TODO add shared score directional changes too
