@@ -2,12 +2,10 @@
 
 use strict;
 use File::Basename;
-my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
-
-my $startPath = `$catPath`;
-
-require "${startPath}/lib/load_args.pl";
-require "${startPath}/lib/libfile.pl";
+use Cwd 'abs_path';
+my $scriptDir = dirname(abs_path($0));
+require "${scriptDir}/load_args.pl";
+require "${scriptDir}/libfile.pl";
 
 if ($ARGV[0] eq "--help")
 {
@@ -84,7 +82,7 @@ while (<$file_ref>)
 
 __DATA__
 
-${startPath}/lib/merge_columns.pl <file>
+${scriptDir}/merge_columns.pl <file>
 
    Merges 2 columns with a specified delimiter
 

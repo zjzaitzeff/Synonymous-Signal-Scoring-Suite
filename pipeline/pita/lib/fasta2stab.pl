@@ -2,10 +2,8 @@
 
 use strict;
 use File::Basename;
-my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
-
-my $startPath = `$catPath`;
-
+use Cwd 'abs_path';
+my $scriptDir = dirname(abs_path($0));
 my $arg;
 
 my $fin = \*STDIN;
@@ -82,7 +80,7 @@ if (length($seq) > 0)
 
 __DATA__
 
-syntax: ${startPath}/lib/fasta2stab.pl [OPTIONS] < FASTA
+syntax: ${scriptDir}/fasta2stab.pl [OPTIONS] < FASTA
 
   -l <num>: Extract only line <num> of the fasta from each sequence
             (useful for parsing alignments given in fasta)

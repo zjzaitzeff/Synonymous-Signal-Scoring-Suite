@@ -2,10 +2,8 @@
 
 use strict;
 use File::Basename;
-my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
-
-my $startPath = `$catPath`;
-
+use Cwd 'abs_path';
+my $scriptDir = dirname(abs_path($0));
 sub ltqnorm ($) {
     #
     # Lower tail quantile for standard normal distribution function.

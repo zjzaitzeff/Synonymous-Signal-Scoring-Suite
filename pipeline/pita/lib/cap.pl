@@ -2,10 +2,8 @@
 
 use strict;
 use File::Basename;
-my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
-
-my $startPath = `$catPath`;
-
+use Cwd 'abs_path';
+my $scriptDir = dirname(abs_path($0));
 
 if($#ARGV==-1)
 {
@@ -77,7 +75,7 @@ while(<$file>)
 }
 
 __DATA__
-${startPath}/lib/cap.pl [OPTIONS] COMMA-SEPERATED-LIST FILE
+${scriptDir}/cap.pl [OPTIONS] COMMA-SEPERATED-LIST FILE
 
 TAB_FILE - a tab-delimited file (can also be passed into standard input.
 

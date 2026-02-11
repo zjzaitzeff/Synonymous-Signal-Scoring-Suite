@@ -2,19 +2,17 @@
 
 use strict;
 use File::Basename;
-my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
-
-my $startPath = `$catPath`;
-
+use Cwd 'abs_path';
+my $scriptDir = dirname(abs_path($0));
 
 use List::Util qw[shuffle min max];
 
-require "${startPath}/lib/load_args.pl";
-require "${startPath}/lib/sequence_helpers.pl";
-require "${startPath}/lib/format_number.pl";
+require "${scriptDir}/load_args.pl";
+require "${scriptDir}/sequence_helpers.pl";
+require "${scriptDir}/format_number.pl";
 
-my $RNAHYBRID_EXE_DIR = "${startPath}/Bin/RNAHybrid/RNAhybrid-2.1/src";
-my $RNAddG_EXE_DIR 		= "${startPath}/Bin/ViennaRNA/ViennaRNA-1.6/Progs/";
+my $RNAHYBRID_EXE_DIR = "${scriptDir}/Bin/RNAHybrid/RNAhybrid-2.1/src";
+my $RNAddG_EXE_DIR 		= "${scriptDir}/Bin/ViennaRNA/ViennaRNA-1.6/Progs/";
 
 
 if ($ARGV[0] eq "--help")
@@ -312,7 +310,7 @@ sub extract_sequence {
 
 __DATA__
 
-${startPath}/lib/RNAddG_compute.pl <file>
+${scriptDir}/RNAddG_compute.pl <file>
 
 	Compute the dG energies of potential target sites whose seed is given in the external
 	tab file.

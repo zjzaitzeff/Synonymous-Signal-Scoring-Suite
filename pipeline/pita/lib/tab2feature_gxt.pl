@@ -2,11 +2,9 @@
 
 use strict;
 use File::Basename;
-my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
-
-my $startPath = `$catPath`;
-
-require "${startPath}/lib/load_args.pl";
+use Cwd 'abs_path';
+my $scriptDir = dirname(abs_path($0));
+require "${scriptDir}/load_args.pl";
 
 if ($ARGV[0] eq "--help")
 {
@@ -242,7 +240,7 @@ sub remove_illegal_xml_chars
 
 __DATA__
 
-${startPath}/lib/tab2feature_gxt.pl <file> 
+${scriptDir}/tab2feature_gxt.pl <file> 
 
     Creates a feature gxt file from a tab file
 

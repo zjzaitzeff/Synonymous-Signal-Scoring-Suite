@@ -2,17 +2,15 @@
 
 use strict;
 use File::Basename;
-my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
-
-my $startPath = `$catPath`;
-
+use Cwd 'abs_path';
+my $scriptDir = dirname(abs_path($0));
 
 use Scalar::Util qw(looks_like_number);
 use POSIX qw(floor ceil);
 
-require "${startPath}/lib/libfile.pl";
-require "${startPath}/lib/format_number.pl";
-require "${startPath}/lib/load_args.pl";
+require "${scriptDir}/libfile.pl";
+require "${scriptDir}/format_number.pl";
+require "${scriptDir}/load_args.pl";
 
 
 if ($ARGV[0] eq "--help")
@@ -480,7 +478,7 @@ if ($prescan_file){
 
 __DATA__
 
-${startPath}/lib/modify_column.pl <file>
+${scriptDir}/modify_column.pl <file>
 
    Modifies a column according to predefined operations
 

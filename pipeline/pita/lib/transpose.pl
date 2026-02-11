@@ -3,7 +3,7 @@
 ##############################################################################
 ##############################################################################
 ##
-## ${startPath}/lib/transpose.pl
+## ${scriptDir}/transpose.pl
 ##
 ##############################################################################
 ##############################################################################
@@ -31,11 +31,9 @@
 
 use strict;
 use File::Basename;
-my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
-
-my $startPath = `$catPath`;
-
-require "${startPath}/lib/libfile.pl";
+use Cwd 'abs_path';
+my $scriptDir = dirname(abs_path($0));
+require "${scriptDir}/libfile.pl";
 
 use warnings;
 
@@ -107,7 +105,7 @@ $verbose and print STDERR " done.\n";
 exit(0);
 
 __DATA__
-syntax: ${startPath}/lib/transpose.pl [OPTIONS] [FILE | < FILE]
+syntax: ${scriptDir}/transpose.pl [OPTIONS] [FILE | < FILE]
 
 Transposes a table -- flips the rows and columns so that what
 were columns in the original table become the rows and what

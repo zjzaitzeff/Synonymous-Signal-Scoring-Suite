@@ -2,12 +2,12 @@
 
 use strict;
 use File::Basename;
-my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
+use Cwd 'abs_path';
+my $scriptDir = dirname(abs_path($0));
 
-my $startPath = `$catPath`;
 use POSIX;
 
-require "${startPath}/lib/ltqnorm.pl";
+require "${scriptDir}/ltqnorm.pl";
 
 my $MAXDOUBLE = 1e200;
 

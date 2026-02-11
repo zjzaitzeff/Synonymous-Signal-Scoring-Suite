@@ -2,13 +2,11 @@
 
 use strict;
 use File::Basename;
-my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
-
-my $startPath = `$catPath`;
-
-require "${startPath}/lib/load_args.pl";
-require "${startPath}/lib/format_number.pl";
-require "${startPath}/lib/system.pl";
+use Cwd 'abs_path';
+my $scriptDir = dirname(abs_path($0));
+require "${scriptDir}/load_args.pl";
+require "${scriptDir}/format_number.pl";
+require "${scriptDir}/system.pl";
 
 if ($ARGV[0] eq "--help")
 {
@@ -59,7 +57,7 @@ while(<$file_ref>)
 
 __DATA__
 
-${startPath}/lib/stab2length.pl <file>
+${scriptDir}/stab2length.pl <file>
 
    Outputs the length of each sequence
 
