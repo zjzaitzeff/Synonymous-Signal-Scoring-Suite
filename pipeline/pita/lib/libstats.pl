@@ -1,13 +1,13 @@
 #!/usr/bin/perl
 
 use strict;
+use File::Basename;
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
+
+my $startPath = `$catPath`;
 use POSIX;
 
-use Cwd 'abs_path';
-use File::Basename;
-my $scriptDir = dirname(abs_path($0));
-
-require "$scriptDir/ltqnorm.pl";
+require "${startPath}/lib/ltqnorm.pl";
 
 my $MAXDOUBLE = 1e200;
 

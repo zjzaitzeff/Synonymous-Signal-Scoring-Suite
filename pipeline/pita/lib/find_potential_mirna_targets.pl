@@ -1,13 +1,14 @@
 #!/usr/bin/perl
 
 use strict;
-
-use Cwd 'abs_path';
 use File::Basename;
-my $scriptDir = dirname(abs_path($0));
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
 
-require "$scriptDir/load_args.pl";
-require "$scriptDir/sequence_helpers.pl";
+my $startPath = `$catPath`;
+
+
+require "${startPath}/lib/load_args.pl";
+require "${startPath}/lib/sequence_helpers.pl";
 
 if ($ARGV[0] eq "--help")
 {
@@ -356,7 +357,7 @@ sub FindPairings
 
 __DATA__
 
-$scriptDir/find_potential_mirna_targets.pl <file>
+${startPath}/lib/find_potential_mirna_targets.pl <file>
 
    Takes in a stab file of targets and a stab file of mirnas, 
    and outputs locations of potential start sites within the input stab 

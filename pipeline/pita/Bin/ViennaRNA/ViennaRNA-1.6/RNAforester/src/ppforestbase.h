@@ -95,7 +95,7 @@ protected:
    *  len(i)=sumUpCSF[i+1]-sumUpCSF[i], if i<size(F) and 1 otherwise.
    *  Requires that function calcSumUpCSF() was already called.
    */
-  inline size_type PPForestBase::getMaxLength(size_type i) const
+  inline size_type getMaxLength(size_type i) const
     {
       assert(m_isSumUpCSFValid);
 
@@ -149,7 +149,7 @@ protected:
   //@{ 
 
   /** Calculates one dimensional index for a closed subforest (i,j) */
-  inline size_type PPForestBase::indexpos(size_type i,size_type j) const
+  inline size_type indexpos(size_type i,size_type j) const
     {
       assert(m_isSumUpCSFValid);
 

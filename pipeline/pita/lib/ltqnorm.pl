@@ -1,5 +1,11 @@
 #!/usr/bin/perl
 
+use strict;
+use File::Basename;
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
+
+my $startPath = `$catPath`;
+
 sub ltqnorm ($) {
     #
     # Lower tail quantile for standard normal distribution function.

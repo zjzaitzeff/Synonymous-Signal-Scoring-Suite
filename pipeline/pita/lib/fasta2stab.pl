@@ -1,6 +1,11 @@
 #!/usr/bin/perl
 
 use strict;
+use File::Basename;
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
+
+my $startPath = `$catPath`;
+
 my $arg;
 
 my $fin = \*STDIN;
@@ -77,7 +82,7 @@ if (length($seq) > 0)
 
 __DATA__
 
-syntax: $scriptDir/fasta2stab.pl [OPTIONS] < FASTA
+syntax: ${startPath}/lib/fasta2stab.pl [OPTIONS] < FASTA
 
   -l <num>: Extract only line <num> of the fasta from each sequence
             (useful for parsing alignments given in fasta)

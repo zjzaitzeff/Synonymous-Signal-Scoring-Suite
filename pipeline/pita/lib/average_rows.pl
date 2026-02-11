@@ -1,15 +1,17 @@
 #!/usr/bin/perl
 
 use strict;
-
-use Cwd 'abs_path';
 use File::Basename;
-my $scriptDir = dirname(abs_path($0));
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
 
-require "$scriptDir/load_args.pl";
-require "$scriptDir/format_number.pl";
-require "$scriptDir/libstats.pl";
-require "$scriptDir/vector_ops.pl";
+my $startPath = `$catPath`;
+
+
+
+require "${startPath}/lib/load_args.pl";
+require "${startPath}/lib/format_number.pl";
+require "${startPath}/lib/libstats.pl";
+require "${startPath}/lib/vector_ops.pl";
 
 if ($ARGV[0] eq "--help")
 {
@@ -295,7 +297,7 @@ sub GetKey (\@)
 
 __DATA__
 
-$scriptDir/average_rows.pl <source file>
+${startPath}/lib/average_rows.pl <source file>
 
    Average rows in <source file> that have the same key
 

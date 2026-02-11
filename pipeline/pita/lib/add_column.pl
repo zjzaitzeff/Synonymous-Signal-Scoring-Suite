@@ -1,15 +1,16 @@
 #!/usr/bin/perl
 
 use strict;
-
-use Cwd 'abs_path';
 use File::Basename;
-my $scriptDir = dirname(abs_path($0));
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
 
-require "$scriptDir/load_args.pl";
-require "$scriptDir/libfile.pl";
-require "$scriptDir/format_number.pl";
-require "$scriptDir/sequence_helpers.pl";
+my $startPath = `$catPath`;
+
+
+require "${startPath}/lib/load_args.pl";
+require "${startPath}/lib/libfile.pl";
+require "${startPath}/lib/format_number.pl";
+require "${startPath}/lib/sequence_helpers.pl";
 
 if ($ARGV[0] eq "--help")
 {
@@ -253,7 +254,7 @@ while (<$file_ref>)
 
 __DATA__
 
-$scriptDir/add_column.pl <file>
+${startPath}/lib/add_column.pl <file>
 
    Adds a column to each of the lines of a file.
    Operations on more than two columns can be specified using the ',-' notation (e.g., 1,4-6,23 means columns 1,4,5,6,23)

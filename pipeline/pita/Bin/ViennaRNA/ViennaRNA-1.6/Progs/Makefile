@@ -14,7 +14,7 @@
 
 
 
-SOURCES = RNALfold.c RNAalifold.c RNAcofold.c RNAdistance.c RNAmotif_distance.c RNAduplex.c RNAeval.c RNAfold.c RNAheat.c RNAinverse.c RNApaln.c RNApdist.c RNAplfold.c RNAplot.c RNAsubopt.c RNAstats.c RNAddG.c RNAddG4.c
+SOURCES = RNALfold.c RNAalifold.c RNAcofold.c RNAdistance.c RNAduplex.c RNAeval.c RNAfold.c RNAheat.c RNAinverse.c RNApaln.c RNApdist.c RNAplfold.c RNAplot.c RNAsubopt.c
 
 srcdir = .
 top_srcdir = ..
@@ -39,7 +39,7 @@ POST_UNINSTALL = :
 build_triplet = x86_64-unknown-linux-gnu
 host_triplet = x86_64-unknown-linux-gnu
 bin_PROGRAMS = RNAfold$(EXEEXT) RNAeval$(EXEEXT) RNAheat$(EXEEXT) \
-	RNApdist$(EXEEXT) RNAdistance$(EXEEXT) RNAmotif_distance$(EXEEXT) RNAinverse$(EXEEXT) \
+	RNApdist$(EXEEXT) RNAdistance$(EXEEXT) RNAinverse$(EXEEXT) \
 	RNAplot$(EXEEXT) RNAsubopt$(EXEEXT) RNALfold$(EXEEXT) \
 	RNAcofold$(EXEEXT) RNApaln$(EXEEXT) RNAduplex$(EXEEXT) \
 	RNAalifold$(EXEEXT) RNAplfold$(EXEEXT)
@@ -71,10 +71,6 @@ RNAdistance_SOURCES = RNAdistance.c
 RNAdistance_OBJECTS = RNAdistance.$(OBJEXT)
 RNAdistance_LDADD = $(LDADD)
 RNAdistance_DEPENDENCIES = ../lib/libRNA.a
-RNAmotif_distance_SOURCES = RNAmotif_distance.c
-RNAmotif_distance_OBJECTS = RNAmotif_distance.$(OBJEXT)
-RNAmotif_distance_LDADD = $(LDADD)
-RNAmotif_distance_DEPENDENCIES = ../lib/libRNA.a
 RNAduplex_SOURCES = RNAduplex.c
 RNAduplex_OBJECTS = RNAduplex.$(OBJEXT)
 RNAduplex_LDADD = $(LDADD)
@@ -115,18 +111,6 @@ RNAsubopt_SOURCES = RNAsubopt.c
 RNAsubopt_OBJECTS = RNAsubopt.$(OBJEXT)
 RNAsubopt_LDADD = $(LDADD)
 RNAsubopt_DEPENDENCIES = ../lib/libRNA.a
-RNAstats_SOURCES = RNAstats.c
-RNAstats_OBJECTS = RNAstats.$(OBJEXT)
-RNAstats_LDADD = $(LDADD)
-RNAstats_DEPENDENCIES = ../lib/libRNA.a
-RNAddG_SOURCES = RNAddG.c
-RNAddG_OBJECTS = RNAddG.$(OBJEXT)
-RNAddG_LDADD = $(LDADD)
-RNAddG_DEPENDENCIES = ../lib/libRNA.a
-RNAddG4_SOURCES = RNAddG4.c
-RNAddG4_OBJECTS = RNAddG4.$(OBJEXT)
-RNAddG4_LDADD = $(LDADD)
-RNAddG4_DEPENDENCIES = ../lib/libRNA.a
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__depfiles_maybe = depfiles
@@ -134,26 +118,26 @@ COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 CCLD = $(CC)
 LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
-SOURCES = RNALfold.c RNAalifold.c RNAcofold.c RNAdistance.c RNAmotif_distance.c\
+SOURCES = RNALfold.c RNAalifold.c RNAcofold.c RNAdistance.c \
 	RNAduplex.c RNAeval.c RNAfold.c RNAheat.c RNAinverse.c \
-	RNApaln.c RNApdist.c RNAplfold.c RNAplot.c RNAsubopt.c RNAstats.c RNAddG.c RNAddG4.c
-DIST_SOURCES = RNALfold.c RNAalifold.c RNAcofold.c RNAdistance.c RNAmotif_distance.c\
+	RNApaln.c RNApdist.c RNAplfold.c RNAplot.c RNAsubopt.c
+DIST_SOURCES = RNALfold.c RNAalifold.c RNAcofold.c RNAdistance.c \
 	RNAduplex.c RNAeval.c RNAfold.c RNAheat.c RNAinverse.c \
-	RNApaln.c RNApdist.c RNAplfold.c RNAplot.c RNAsubopt.c RNAstats.c RNAddG.c RNAddG4.c
+	RNApaln.c RNApdist.c RNAplfold.c RNAplot.c RNAsubopt.c
 ETAGS = etags
 CTAGS = ctags
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
-ACLOCAL = ${SHELL} /home/rabani/Genie/Bin/ViennaRNA/ViennaRNA-1.6/missing --run aclocal-1.9
+ACLOCAL = ${SHELL} /home/elena/Desktop/pita/pita_c/Bin/ViennaRNA/ViennaRNA-1.6/missing --run aclocal-1.9
 AMDEP_FALSE = #
 AMDEP_TRUE = 
-AMTAR = ${SHELL} /home/rabani/Genie/Bin/ViennaRNA/ViennaRNA-1.6/missing --run tar
-AUTOCONF = ${SHELL} /home/rabani/Genie/Bin/ViennaRNA/ViennaRNA-1.6/missing --run autoconf
-AUTOHEADER = ${SHELL} /home/rabani/Genie/Bin/ViennaRNA/ViennaRNA-1.6/missing --run autoheader
-AUTOMAKE = ${SHELL} /home/rabani/Genie/Bin/ViennaRNA/ViennaRNA-1.6/missing --run automake-1.9
+AMTAR = ${SHELL} /home/elena/Desktop/pita/pita_c/Bin/ViennaRNA/ViennaRNA-1.6/missing --run tar
+AUTOCONF = ${SHELL} /home/elena/Desktop/pita/pita_c/Bin/ViennaRNA/ViennaRNA-1.6/missing --run autoconf
+AUTOHEADER = ${SHELL} /home/elena/Desktop/pita/pita_c/Bin/ViennaRNA/ViennaRNA-1.6/missing --run autoheader
+AUTOMAKE = ${SHELL} /home/elena/Desktop/pita/pita_c/Bin/ViennaRNA/ViennaRNA-1.6/missing --run automake-1.9
 AWK = gawk
 CC = gcc
 CCDEPMODE = depmode=gcc3
-CFLAGS = -g -O2
+CFLAGS = -std=gnu89 -g -O2 -fPIC
 CPP = gcc -E
 CPPFLAGS = 
 CYGPATH_W = echo
@@ -168,12 +152,12 @@ INSTALL_DATA = ${INSTALL} -m 644
 INSTALL_PROGRAM = ${INSTALL}
 INSTALL_SCRIPT = ${INSTALL}
 INSTALL_STRIP_PROGRAM = ${SHELL} $(install_sh) -c -s
-ISODATE = 2006-06-13
+ISODATE = 2017-04-04
 LDFLAGS = 
 LIBOBJS = 
 LIBS = 
 LTLIBOBJS = 
-MAKEINFO = ${SHELL} /home/rabani/Genie/Bin/ViennaRNA/ViennaRNA-1.6/missing --run makeinfo
+MAKEINFO = ${SHELL} /home/elena/Desktop/pita/pita_c/Bin/ViennaRNA/ViennaRNA-1.6/missing --run makeinfo
 MAKE_CLUSTER_FALSE = 
 MAKE_CLUSTER_TRUE = #
 MAKE_FORESTER_FALSE = #
@@ -193,7 +177,7 @@ PATH_SEPARATOR = :
 PerlCmd = /usr/bin/perl
 RANLIB = ranlib
 SET_MAKE = 
-SHELL = /bin/sh
+SHELL = /bin/bash
 STRIP = 
 VERSION = 1.6
 ac_ct_CC = gcc
@@ -221,7 +205,7 @@ host_os = linux-gnu
 host_vendor = unknown
 includedir = ${prefix}/include
 infodir = ${prefix}/info
-install_sh = /home/rabani/Genie/Bin/ViennaRNA/ViennaRNA-1.6/install-sh
+install_sh = /home/elena/Desktop/pita/pita_c/Bin/ViennaRNA/ViennaRNA-1.6/install-sh
 libdir = ${exec_prefix}/lib
 libexecdir = ${exec_prefix}/libexec
 localstatedir = ${prefix}/var
@@ -305,9 +289,6 @@ RNAcofold$(EXEEXT): $(RNAcofold_OBJECTS) $(RNAcofold_DEPENDENCIES)
 RNAdistance$(EXEEXT): $(RNAdistance_OBJECTS) $(RNAdistance_DEPENDENCIES) 
 	@rm -f RNAdistance$(EXEEXT)
 	$(LINK) $(RNAdistance_LDFLAGS) $(RNAdistance_OBJECTS) $(RNAdistance_LDADD) $(LIBS)
-RNAmotif_distance$(EXEEXT): $(RNAmotif_distance_OBJECTS) $(RNAmotif_distance_DEPENDENCIES) 
-	@rm -f RNAmotif_distance$(EXEEXT)
-	$(LINK) $(RNAdistance_LDFLAGS) $(RNAmotif_distance_OBJECTS) $(RNAmotif_distance_LDADD) $(LIBS)
 RNAduplex$(EXEEXT): $(RNAduplex_OBJECTS) $(RNAduplex_DEPENDENCIES) 
 	@rm -f RNAduplex$(EXEEXT)
 	$(LINK) $(RNAduplex_LDFLAGS) $(RNAduplex_OBJECTS) $(RNAduplex_LDADD) $(LIBS)
@@ -338,15 +319,6 @@ RNAplot$(EXEEXT): $(RNAplot_OBJECTS) $(RNAplot_DEPENDENCIES)
 RNAsubopt$(EXEEXT): $(RNAsubopt_OBJECTS) $(RNAsubopt_DEPENDENCIES) 
 	@rm -f RNAsubopt$(EXEEXT)
 	$(LINK) $(RNAsubopt_LDFLAGS) $(RNAsubopt_OBJECTS) $(RNAsubopt_LDADD) $(LIBS)
-RNAstats$(EXEEXT): $(RNAstats_OBJECTS) $(RNAstats_DEPENDENCIES) 
-	@rm -f RNAstats$(EXEEXT)
-	$(LINK) $(RNAstats_LDFLAGS) $(RNAstats_OBJECTS) $(RNAstats_LDADD) $(LIBS)
-RNAddG$(EXEEXT): $(RNAddG_OBJECTS) $(RNAddG_DEPENDENCIES) 
-	@rm -f RNAddG$(EXEEXT)
-	$(LINK) $(RNAddG_LDFLAGS) $(RNAddG_OBJECTS) $(RNAddG_LDADD) $(LIBS)
-RNAddG4$(EXEEXT): $(RNAddG4_OBJECTS) $(RNAddG4_DEPENDENCIES) 
-	@rm -f RNAddG4$(EXEEXT)
-	$(LINK) $(RNAddG4_LDFLAGS) $(RNAddG4_OBJECTS) $(RNAddG4_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
@@ -358,7 +330,6 @@ include ./$(DEPDIR)/RNALfold.Po
 include ./$(DEPDIR)/RNAalifold.Po
 include ./$(DEPDIR)/RNAcofold.Po
 include ./$(DEPDIR)/RNAdistance.Po
-include ./$(DEPDIR)/RNAmotif_distance.Po
 include ./$(DEPDIR)/RNAduplex.Po
 include ./$(DEPDIR)/RNAeval.Po
 include ./$(DEPDIR)/RNAfold.Po
@@ -369,9 +340,6 @@ include ./$(DEPDIR)/RNApdist.Po
 include ./$(DEPDIR)/RNAplfold.Po
 include ./$(DEPDIR)/RNAplot.Po
 include ./$(DEPDIR)/RNAsubopt.Po
-include ./$(DEPDIR)/RNAstats.Po
-include ./$(DEPDIR)/RNAddG.Po
-include ./$(DEPDIR)/RNAddG4.Po
 
 .c.o:
 	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ $<; \

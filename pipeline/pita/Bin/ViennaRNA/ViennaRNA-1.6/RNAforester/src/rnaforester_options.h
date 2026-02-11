@@ -126,8 +126,8 @@ private:
   const char **m_argv;
 
   inline void setOption(RNAforesterOption,string tag, string parameter, string filler, string description, bool hidden);
-  void RNAforesterOptions::exclude(RNAforesterOption opt1, RNAforesterOption opt2);
-  void RNAforesterOptions::requires(RNAforesterOption opt1, RNAforesterOption opt2);
+  void exclude(RNAforesterOption opt1, RNAforesterOption opt2);
+  void requires(RNAforesterOption opt1, RNAforesterOption opt2);
 
 };
 

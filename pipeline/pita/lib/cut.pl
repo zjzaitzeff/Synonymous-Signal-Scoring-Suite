@@ -1,14 +1,14 @@
 #!/usr/bin/perl
 
-use Cwd 'abs_path';
-use File::Basename;
-my $scriptDir = dirname(abs_path($0));
-
-require "$scriptDir/libfile.pl";
-require "$scriptDir/load_args.pl";
-
-
 use strict;
+use File::Basename;
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
+
+my $startPath = `$catPath`;
+
+
+require "${startPath}/lib/libfile.pl";
+require "${startPath}/lib/load_args.pl";
 
 my @cols;
 my $col;
@@ -193,7 +193,7 @@ exit(0);
 
 __DATA__
 
-syntax: $scriptDir/cut.pl [OPTIONS] TAB_FILE
+syntax: ${startPath}/lib/cut.pl [OPTIONS] TAB_FILE
 
 TAB_FILE is any tab-delim_inited file.  Can also be passed into standard
    input.

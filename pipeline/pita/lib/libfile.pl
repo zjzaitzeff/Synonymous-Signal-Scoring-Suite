@@ -1,9 +1,8 @@
 use strict;
-
-use Cwd 'abs_path';
 use File::Basename;
-my $scriptDir = dirname(abs_path($0));
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
 
+my $startPath = `$catPath`;
 
 sub fileFriendlyName
 {
@@ -122,7 +121,7 @@ sub GetNumColumns
 {
    my ($file_name) = @_;
 
-   my $rows = `head -1 $file_name | $scriptDir/transpose.pl | wc -l`;
+   my $rows = `head -1 $file_name | ${startPath}/lib/transpose.pl | wc -l`;
 
    $rows =~ /^ *([^ ]+)/;
 
@@ -377,7 +376,7 @@ sub expandPath
   $file =~ s/~/$home/ge;
   $file =~ s/\$HOME/$home/ge;
   $file =~ s/\$\(HOME\)/$home/ge;
-  $file =~ s/\${HOME}/$home/ge;
+  $file =~ s/\$\{HOME\}/$home/ge;
   # print STDERR "'$file'\n";
 
   return $file;
@@ -1590,7 +1589,7 @@ sub ExtractFileLinesBetweenRegexps
   my ($in_file_ref, $out_file_ref, $regexp_from, $regexp_to, $from_inclusive, $to_inclusive) = @_;
 
   if ( $regexp_from eq $regexp_to ) {
-    die "($scriptDir/libfile.pl) ExtractFileLinesBetweenRegexps() - 'from' and 'to' regexps are identical. Give me a break, use grep.\n";
+    die "(${startPath}/lib/libfile.pl) ExtractFileLinesBetweenRegexps() - 'from' and 'to' regexps are identical. Give me a break, use grep.\n";
   }
 
   my $reached_from = 0;
@@ -1629,7 +1628,7 @@ sub ExtractAllFileLinesNotBetweenRegexps
   my ($in_file_ref, $out_file_ref, $regexp_from, $regexp_to, $from_inclusive, $to_inclusive) = @_;
 
   if ( $regexp_from eq $regexp_to ) {
-    die "($scriptDir/libfile.pl) ExtractAllFileLinesNotBetweenRegexps() - 'from' and 'to' regexps are identical. Give me a break, use grep.\n";
+    die "(${startPath}/lib/libfile.pl) ExtractAllFileLinesNotBetweenRegexps() - 'from' and 'to' regexps are identical. Give me a break, use grep.\n";
   }
 
   my $print_flag = 1;

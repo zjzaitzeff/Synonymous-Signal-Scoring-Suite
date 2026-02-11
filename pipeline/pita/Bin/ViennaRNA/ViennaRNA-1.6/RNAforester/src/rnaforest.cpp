@@ -22,6 +22,8 @@
 #include "rnaforest.h"
 #include "rnafuncs.h"
 
+#include <string.h>
+
 #include "ppforest.t.cpp"
 
 /* ****************************************** */

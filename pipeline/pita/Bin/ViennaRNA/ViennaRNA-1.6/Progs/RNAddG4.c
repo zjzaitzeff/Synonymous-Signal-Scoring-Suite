@@ -46,6 +46,7 @@ int	debug_mode = 0;
 int 
 main(int argc, char *argv[])
 {
+
 	char           *string, *line;
 	char           *structure = NULL, *constraint = NULL, *sub_target = NULL;
 	char           *ParamFile = NULL;

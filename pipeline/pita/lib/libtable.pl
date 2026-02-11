@@ -1,8 +1,8 @@
 use strict;
-
-use Cwd 'abs_path';
 use File::Basename;
-my $scriptDir = dirname(abs_path($0));
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
+
+my $startPath = `$catPath`;
 
 #------------------------------------------------------------------------
 # $int getNumCols($string file, $string delim="\t")
@@ -279,7 +279,7 @@ sub sequentialJoin
    for(my $i = 1; $i <= $#in_files; $i++)
    {
       my $in_file   = $in_files[$i];
-      $join .= "| $scriptDir/join.pl -q - $in_file ";
+      $join .= "| ${startPath}/lib/join.pl -q - $in_file ";
    }
    $join .= "> $out_file";
 

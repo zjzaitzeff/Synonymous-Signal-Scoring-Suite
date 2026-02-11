@@ -1,16 +1,13 @@
 #!/usr/bin/perl
-use File::Basename;
 use strict;
-
-use Cwd 'abs_path';
 use File::Basename;
-my $scriptDir = dirname(abs_path($0));
 
-# exit to test
-# exit;
+require "./lib/load_args.pl";
+require "./lib/format_number.pl";
 
-require "$scriptDir/lib/load_args.pl";
-require "$scriptDir/lib/format_number.pl";
+system("pwd > theFullPath");
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
+my $startPath = `$catPath`;
 
 if ($ARGV[0] eq "--help")
 {
@@ -50,7 +47,7 @@ my $gxp_header = "<?xml version=\"1.0\" encoding=\"iso-8859-1\"?>\n<GeneXPress>\
 
 print STDERR "Calculating predictions...\n";
 
-my $runcmd = "$scriptDir/lib/pita_run.pl -utr $utr_fn -mir $mir_fn -prefix ${prefix}_ " . 
+my $runcmd = "${startPath}/lib/pita_run.pl -utr $utr_fn -mir $mir_fn -prefix ${prefix}_ " . 
 	(length($upstream_fn) > 0 ? " -upstream $upstream_fn" : "") .
 	(length($flank_up) > 0 ? " -flank_up \"$flank_up\"" : "") .
 	(length($flank_down) > 0 ? " -flank_down \"$flank_down\"" : "") .
@@ -64,9 +61,9 @@ my $runcmd = "$scriptDir/lib/pita_run.pl -utr $utr_fn -mir $mir_fn -prefix ${pre
 system ($runcmd);
 
 
-system "rm ${prefix}_ext_utr.stab; mv ${prefix}_pita_results.tab tmp_${pid}; head -n 1 tmp_${pid} | cut -f 1-5,8,10- > ${prefix}_pita_results.tab; cat tmp_${pid} | $scriptDir/lib/body.pl 2 -1 | tr -d '\r' | cut -f 1-8,10- | $scriptDir/lib/merge_columns.pl -1 4 -2 5 -d ':' | $scriptDir/lib/merge_columns.pl -1 4 -2 5 -d ':' | sed 's/Seed:Mismatchs:G:U/Seed/g' | sort -k 13n >> ${prefix}_pita_results.tab; rm tmp_${pid};";
+system "rm ${prefix}_ext_utr.stab; mv ${prefix}_pita_results.tab tmp_${pid}; head -n 1 tmp_${pid} | cut -f 1-5,8,10- > ${prefix}_pita_results.tab; cat tmp_${pid} | ${startPath}/lib/body.pl 2 -1 | tr -d '\r' | cut -f 1-8,10- | ${startPath}/lib/merge_columns.pl -1 4 -2 5 -d ':' | ${startPath}/lib/merge_columns.pl -1 4 -2 5 -d ':' | sed 's/Seed:Mismatchs:G:U/Seed/g' | sort -k 13n >> ${prefix}_pita_results.tab; rm tmp_${pid};";
 
-system "cat ${prefix}_pita_results.tab | $scriptDir/lib/body.pl 2 -1 | cut -f 1,2,13 | $scriptDir/lib/modify_column.pl -c 2 -m '\"-1\"' | $scriptDir/lib/average_rows.pl -k 0,1 -losoe -n | $scriptDir/lib/cut.pl -f 2,3,1,4 | $scriptDir/lib/modify_column.pl -c 3 -m '\"-1\"' | $scriptDir/lib/modify_column.pl -c 3 -p 2 | sort -k 4n | $scriptDir/lib/cap.pl \"RefSeq,microRNA,Sites,Score\" > ${prefix}_pita_results_targets.tab";
+system "cat ${prefix}_pita_results.tab | ${startPath}/lib/body.pl 2 -1 | cut -f 1,2,13 | ${startPath}/lib/modify_column.pl -c 2 -m '\"-1\"' | ${startPath}/lib/average_rows.pl -k 0,1 -losoe -n | ${startPath}/lib/cut.pl -f 2,3,1,4 | ${startPath}/lib/modify_column.pl -c 3 -m '\"-1\"' | ${startPath}/lib/modify_column.pl -c 3 -p 2 | sort -k 4n | ${startPath}/lib/cap.pl \"RefSeq,microRNA,Sites,Score\" > ${prefix}_pita_results_targets.tab";
 
 print STDERR "Done.\n";
 
@@ -78,8 +75,8 @@ if ($gxp == 1)
    print GXP_FILE $gxp_header;
    close GXP_FILE;
 
-   system "$scriptDir/lib/fasta2stab.pl $utr_fn | $scriptDir/lib/stab2length.pl | $scriptDir/lib/lin.pl | $scriptDir/lib/add_column.pl -s 0 | $scriptDir/lib/cut.pl -f 2,1,4,3 | $scriptDir/lib/add_column.pl -s 0 | $scriptDir/lib/add_column.pl -s 1 | $scriptDir/lib/tab2feature_gxt.pl -n 'UTR Sequences' >> ${prefix}_pita_results.gxp";
-   system "$scriptDir/lib/body.pl 2 -1 ${prefix}_pita_results.tab | tr -d '\r' | $scriptDir/lib/cut.pl -f 1-4,2,14 | $scriptDir/lib/uniquify.pl -c 1 | $scriptDir/lib/tab2feature_gxt.pl -n 'PITA Predictions' -c '0,0,255,1'  -lh 50 -l 'Filled box' -minc '0' -maxc '25' >> ${prefix}_pita_results.gxp";
+   system "${startPath}/lib/fasta2stab.pl $utr_fn | ${startPath}/lib/stab2length.pl | ${startPath}/lib/lin.pl | ${startPath}/lib/add_column.pl -s 0 | ${startPath}/lib/cut.pl -f 2,1,4,3 | ${startPath}/lib/add_column.pl -s 0 | ${startPath}/lib/add_column.pl -s 1 | ${startPath}/lib/tab2feature_gxt.pl -n 'UTR Sequences' >> ${prefix}_pita_results.gxp";
+   system "${startPath}/lib/body.pl 2 -1 ${prefix}_pita_results.tab | tr -d '\r' | ${startPath}/lib/cut.pl -f 1-4,2,14 | ${startPath}/lib/uniquify.pl -c 1 | ${startPath}/lib/tab2feature_gxt.pl -n 'PITA Predictions' -c '0,0,255,1'  -lh 50 -l 'Filled box' -minc '0' -maxc '25' >> ${prefix}_pita_results.gxp";
 
 
    open (GXP_FILE, ">>${prefix}_pita_results.gxp");

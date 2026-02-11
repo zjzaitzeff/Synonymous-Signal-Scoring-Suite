@@ -1,13 +1,14 @@
 #!/usr/bin/perl
 
 use strict;
-
-use Cwd 'abs_path';
 use File::Basename;
-my $scriptDir = dirname(abs_path($0));
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
 
-require "$scriptDir/load_args.pl";
-require "$scriptDir/sequence_helpers.pl";
+my $startPath = `$catPath`;
+
+
+require "${startPath}/lib/load_args.pl";
+require "${startPath}/lib/sequence_helpers.pl";
 
 if ($ARGV[0] eq "--help")
 {
@@ -156,7 +157,7 @@ while(<$file_ref>)
 
 __DATA__
 
-$scriptDir/extract_sequence.pl <file>
+${startPath}/lib/extract_sequence.pl <file>
 
    Extracts a sequence from a given stab file
 

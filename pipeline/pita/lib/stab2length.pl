@@ -1,14 +1,14 @@
 #!/usr/bin/perl
 
 use strict;
-
-use Cwd 'abs_path';
 use File::Basename;
-my $scriptDir = dirname(abs_path($0));
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
 
-require "$scriptDir/load_args.pl";
-require "$scriptDir/format_number.pl";
-require "$scriptDir/system.pl";
+my $startPath = `$catPath`;
+
+require "${startPath}/lib/load_args.pl";
+require "${startPath}/lib/format_number.pl";
+require "${startPath}/lib/system.pl";
 
 if ($ARGV[0] eq "--help")
 {
@@ -59,7 +59,7 @@ while(<$file_ref>)
 
 __DATA__
 
-$scriptDir/stab2length.pl <file>
+${startPath}/lib/stab2length.pl <file>
 
    Outputs the length of each sequence
 

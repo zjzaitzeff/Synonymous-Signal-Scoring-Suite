@@ -1,6 +1,11 @@
 #!/usr/bin/perl
 
 use strict;
+use File::Basename;
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
+
+my $startPath = `$catPath`;
+
 
 if($#ARGV==-1)
 {
@@ -72,7 +77,7 @@ while(<$file>)
 }
 
 __DATA__
-$scriptDir/cap.pl [OPTIONS] COMMA-SEPERATED-LIST FILE
+${startPath}/lib/cap.pl [OPTIONS] COMMA-SEPERATED-LIST FILE
 
 TAB_FILE - a tab-delimited file (can also be passed into standard input.
 

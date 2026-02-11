@@ -27,7 +27,7 @@ extern void get_from_cache(cache_entry *c);
 /* PRIVAT FUNCTIONS */
 static void ini_energy_model(void);
 static void read_data(void);
-static char *getline(FILE *fp);
+static char *my_getline(FILE *fp);
 static void clean_up(void);
 
 /**/
@@ -132,7 +132,7 @@ static void read_data(void) {
   /*
     read sequence
   */
-  ctmp = getline(stdin);
+  ctmp = my_getline(stdin);
   len = strlen(ctmp);
   GAV.farbe = (char *)calloc(len+1, sizeof(char));
   assert(GAV.farbe != NULL);
@@ -152,7 +152,7 @@ static void read_data(void) {
     read start structure
   */
   if (GTV.start) {
-    ctmp = getline(stdin);
+    ctmp = my_getline(stdin);
     len = strlen(ctmp);
     sscanf(ctmp, "%s", GAV.startform);
 
@@ -173,7 +173,7 @@ static void read_data(void) {
   */
   if (GTV.stop) {
     s = GAV.stopform;
-    while (( ctmp = getline(stdin))) {
+    while (( ctmp = my_getline(stdin))) {
       *s = (char *)calloc(GSV.len+1, sizeof(char));
       sscanf(ctmp, "%s", *s);
       
@@ -206,7 +206,7 @@ static void read_data(void) {
 }
 
 /**/
-static char *getline(FILE *fp) {
+static char *my_getline(FILE *fp) {
   char s[512], *line, *cp;
   
   line = NULL;

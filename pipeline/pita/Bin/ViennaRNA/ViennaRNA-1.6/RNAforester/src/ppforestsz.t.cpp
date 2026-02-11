@@ -16,6 +16,8 @@
 
 #include <map>
 
+#include <string.h>
+
 #include "misc.h"
 #include "ppforestsz.h"
 

@@ -1,12 +1,11 @@
 #!/usr/bin/perl
 
 use strict;
-
-use Cwd 'abs_path';
 use File::Basename;
-my $scriptDir = dirname(abs_path($0));
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
+my $startPath = `$catPath`;
 
-require "$scriptDir/load_args.pl";
+require "${startPath}/lib/load_args.pl";
 
 if ($ARGV[0] eq "--help")
 {
@@ -60,15 +59,15 @@ if ($use_stab)
 }
 else
 {
-	dsystem ("cat $utr_fn | $scriptDir/dos2unix.pl | $scriptDir/fasta2stab.pl > tmp_utr_stab_$r");
-	dsystem ("cat $mir_fn | $scriptDir/dos2unix.pl | $scriptDir/fasta2stab.pl > tmp_mir_stab_$r");
+	dsystem ("cat $utr_fn | ${startPath}/lib/dos2unix.pl | ${startPath}/lib/fasta2stab.pl > tmp_utr_stab_$r");
+	dsystem ("cat $mir_fn | ${startPath}/lib/dos2unix.pl | ${startPath}/lib/fasta2stab.pl > tmp_mir_stab_$r");
 }
 
 if ($upstream_fn eq "")
 {
 	dsystem ("cat tmp_utr_stab_$r " .
 			 "| cut -f 1 " .
-			 "| $scriptDir/add_column.pl -s $POLY_A " .
+			 "| ${startPath}/lib/add_column.pl -s $POLY_A " .
 			 "> tmp_prefix_$r;");
 }
 else
@@ -79,33 +78,33 @@ else
 	}
 	else
 	{
-		dsystem ("cat $upstream_fn | $scriptDir/fasta2stab.pl > tmp_upstream_stab_$r");
+		dsystem ("cat $upstream_fn | ${startPath}/lib/fasta2stab.pl > tmp_upstream_stab_$r");
 	}
 	
 	dsystem ("cat tmp_utr_stab_$r " .
 			 "| cut -f 1 " .
-			 "| $scriptDir/add_column.pl -s $POLY_A " .
-			 "| $scriptDir/join.pl -o A - tmp_upstream_stab_$r " .
-			 "| $scriptDir/merge_columns.pl -1 1 -2 2 " .
+			 "| ${startPath}/lib/add_column.pl -s $POLY_A " .
+			 "| ${startPath}/lib/join.pl -o A - tmp_upstream_stab_$r " .
+			 "| ${startPath}/lib/merge_columns.pl -1 1 -2 2 " .
 			 "> tmp_ext_utr_$r;");
 	
 	dsystem ("cat tmp_ext_utr_$r " .
-			 "| $scriptDir/stab2length.pl " .
-			 "| $scriptDir/cut.pl -f 1,1,2,2 " .
-			 "| $scriptDir/modify_column.pl -c 2 -s " . ($CDS_FLANK-1) . " " .
+			 "| ${startPath}/lib/stab2length.pl " .
+			 "| ${startPath}/lib/cut.pl -f 1,1,2,2 " .
+			 "| ${startPath}/lib/modify_column.pl -c 2 -s " . ($CDS_FLANK-1) . " " .
 			 ">tmp_ext_utr_pos_$r");
 			 
 	dsystem ("cat tmp_ext_utr_$r " .
-			 "| $scriptDir/extract_sequence.pl -f tmp_ext_utr_pos_$r " .
+			 "| ${startPath}/lib/extract_sequence.pl -f tmp_ext_utr_pos_$r " .
 			 "> tmp_prefix_$r");
 }
 
 my $ext_utr_fn = $output_dir . $prefix . "ext_utr.stab";
 
-dsystem ("$scriptDir/join.pl tmp_prefix_$r tmp_utr_stab_$r " .
-         "| $scriptDir/add_column.pl -s $POLY_A " .
-         "| $scriptDir/merge_columns.pl -1 1 -2 2 " .
-         "| $scriptDir/merge_columns.pl -1 1 -2 2 " .
+dsystem ("${startPath}/lib/join.pl tmp_prefix_$r tmp_utr_stab_$r " .
+         "| ${startPath}/lib/add_column.pl -s $POLY_A " .
+         "| ${startPath}/lib/merge_columns.pl -1 1 -2 2 " .
+         "| ${startPath}/lib/merge_columns.pl -1 1 -2 2 " .
          "> " . $ext_utr_fn);
 
 
@@ -113,7 +112,7 @@ dsystem ("$scriptDir/join.pl tmp_prefix_$r tmp_utr_stab_$r " .
 ## Step 1: Search potential targets
 
 print STDERR "Finding potential targets...\n";
-dsystem ("$scriptDir/find_potential_mirna_targets.pl tmp_utr_stab_$r -f tmp_mir_stab_$r $echoed_pt_args > tmp_pt_$r");
+dsystem ("${startPath}/lib/find_potential_mirna_targets.pl tmp_utr_stab_$r -f tmp_mir_stab_$r $echoed_pt_args > tmp_pt_$r");
 
 my $n_potential_targets = `wc -l tmp_pt_$r | sed 's/^ *//g' | cut -f 1 -d ' '`;
 if (length($limit) > 0 and $n_potential_targets > $limit)
@@ -123,22 +122,24 @@ if (length($limit) > 0 and $n_potential_targets > $limit)
 }
 
 ## Step 2: Compute site scores
-
+my $file_outputTXT = "output4RNAddG_compute_CPP";
 print STDERR "Computing site scores...\n";
 dsystem ("cat tmp_pt_$r " .
-		 "| $scriptDir/join.pl -1 2 - $ext_utr_fn " .
-		 "| $scriptDir/cut.pl -f 1-9,11- " .
-		 "| $scriptDir/modify_column.pl -c 2,3 -a $CDS_FLANK " .
-		 "| $scriptDir/RNAddG_compute.pl -ddgarea $DDG_AREA -upstream_rest $FLANK_UP -downstream_rest $FLANK_DOWN " .
-		 "| $scriptDir/modify_column.pl -c 2,3 -s $CDS_FLANK " .
-		 "| $scriptDir/modify_column.pl -c 9,10,11,12,13,14 -m '\"-1\"' " .
-		 "| $scriptDir/cut.pl -f 1-15,14 " .
-		 "| $scriptDir/modify_column.pl -c 15 -sc 14 " .
-		 "| $scriptDir/cut.pl -f 1-12,14-16,13 " .
-		 "| $scriptDir/modify_column.pl -c 9,10,11,12,13,14,15 -p 2 -m '\"-1\"' " .
-		 "| $scriptDir/cap.pl \"UTR,microRNA,Start,End,Seed,Mismatchs,G:U,Loop,Site size,dGduplex,dG5,dG3,dG0,dG1,dGopen,ddG\" " .
-		 "> " . $output_dir . $prefix . "pita_results.tab");
-
+                 "| ${startPath}/lib/join.pl -1 2 - $ext_utr_fn " .
+                 "| ${startPath}/lib/cut.pl -f 1-9,11- " .
+                 "| ${startPath}/lib/modify_column.pl -c 2,3 -a $CDS_FLANK " .
+                 "> " . $file_outputTXT );
+#cpp:
+dsystem ("${startPath}/lib/RNAddG_compute_CPP  $file_outputTXT  -ddgarea $DDG_AREA -upstream_rest $FLANK_UP -downstream_rest $FLANK_DOWN " .
+#                "| ${startPath}/lib/RNAddG_compute.pl -ddgarea $DDG_AREA -upstream_rest $FLANK_UP -downstream_rest $FLANK_DOWN " .
+                 "| ${startPath}/lib/modify_column.pl -c 2,3 -s $CDS_FLANK " .
+                 "| ${startPath}/lib/modify_column.pl -c 9,10,11,12,13,14 -m '\"-1\"' " .
+                 "| ${startPath}/lib/cut.pl -f 1-15,14 " .
+                 "| ${startPath}/lib/modify_column.pl -c 15 -sc 14 " .
+                 "| ${startPath}/lib/cut.pl -f 1-12,14-16,13 " .
+                 "| ${startPath}/lib/modify_column.pl -c 9,10,11,12,13,14,15 -p 2 -m '\"-1\"' " .
+                 "| ${startPath}/lib/cap.pl \"UTR,microRNA,Start,End,Seed,Mismatchs,G:U,Loop,Site size,dGduplex,dG5,dG3,dG0,dG1,dGopen,ddG\" " .
+                 "> " . $output_dir . $prefix . "pita_results.tab");
 
 ## Clean up
 if (not ($debug))
@@ -160,7 +161,7 @@ sub dsystem {
 
 
 __DATA__
-syntax: $scriptDir/pita_run.pl [OPTIONS]
+syntax: ${startPath}/lib/pita_run.pl [OPTIONS]
 
 Execute the PITA algorithm for identifying and scoring microRNA target sites.
 

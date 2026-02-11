@@ -4,6 +4,8 @@
 #include <assert.h>
 #include <algorithm>
 
+#include <limits.h>
+
 #include "algebra.h"
 #include "debug.h"
 #include "misc.h"

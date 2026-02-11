@@ -1,13 +1,13 @@
 #!/usr/bin/perl
 
-use Cwd 'abs_path';
-use File::Basename;
-my $scriptDir = dirname(abs_path($0));
-
-require "$scriptDir/libfile.pl";
-require "$scriptDir/libtable.pl";
-
 use strict;
+use File::Basename;
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
+
+my $startPath = `$catPath`;
+
+require "${startPath}/lib/libfile.pl";
+require "${startPath}/lib/libtable.pl";
 
 ################# BEGIN MAIN ###########################
 
@@ -602,7 +602,7 @@ exit(0);
 ################# END MAIN #############################
 
 __DATA__
-syntax: $scriptDir/join.pl [OPTIONS] FILE1 FILE2
+syntax: ${startPath}/lib/join.pl [OPTIONS] FILE1 FILE2
 
 This script takes two tables, contained in delimited files, as input and
 produces a new table that is a join of FILE1 and FILE2.  The script assumes

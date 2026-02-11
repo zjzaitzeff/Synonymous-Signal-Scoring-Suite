@@ -1,12 +1,12 @@
 #!/usr/bin/perl
 
 use strict;
-
-use Cwd 'abs_path';
 use File::Basename;
-my $scriptDir = dirname(abs_path($0));
+my $catPath = "cat theFullPath | tr -d \"\\r\\n\"";
 
-require "$scriptDir/load_args.pl";
+my $startPath = `$catPath`;
+
+require "${startPath}/lib/load_args.pl";
 
 if ($ARGV[0] eq "--help")
 {
@@ -242,7 +242,7 @@ sub remove_illegal_xml_chars
 
 __DATA__
 
-$scriptDir/tab2feature_gxt.pl <file> 
+${startPath}/lib/tab2feature_gxt.pl <file> 
 
     Creates a feature gxt file from a tab file
 

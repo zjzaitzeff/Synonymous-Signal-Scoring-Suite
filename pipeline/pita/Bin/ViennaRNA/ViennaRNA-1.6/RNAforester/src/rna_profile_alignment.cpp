@@ -27,6 +27,8 @@
 #include <iomanip>
 #include <sstream>
 
+#include <string.h>
+
 #include "matrix.h"
 #include "rna_profile_alignment.h"
 #include "rnafuncs.h"
