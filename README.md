@@ -1,6 +1,6 @@
 This is my first documentation. I'm sorry...
 
-Congradulations! You downloaded this off the github. Currently PITA, and Sei do not work. We hope to get PITA working soon and Sei will be switched out for Enformer.
+Congratulations! You downloaded this off the github. Currently PITA, and Sei do not work. We hope to get PITA working soon and Sei will be switched out for Enformer.
 
 DOCKER SETUP
 ------------------------------------
@@ -23,7 +23,7 @@ docker run --rm -v $(pwd)/../inputs_test:/pipeline/inputs_test -v $(pwd)/../outp
 
 Important Notes
 -------------------------------------
-Inorder to generate output files onto your computer you must mount them unto the docker in the command line. Mounting should occur before "pipeline_snv" in the command line. The names "inputs_test" and "more_testing" are not hard coded into the pipeline so you can name them however you would like when you mount them. 
+In order to generate output files onto your computer you must mount them unto the docker in the command line. Mounting should occur before "pipeline_snv" in the command line. The names "inputs_test" and "more_testing" are not hard coded into the pipeline so you can name them however you would like when you mount them. 
 
 Ex: -v $(pwd)/../inputs_test:/pipeline/inputs_test or -v $(pwd)/../more_testing:/pipeline/more_testing
 
