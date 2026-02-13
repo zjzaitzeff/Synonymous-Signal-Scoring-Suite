@@ -434,7 +434,7 @@ PRIVATE void print_keyroots(int *keyroots)
 
 PRIVATE void print_postorder_list(Postorder_list *pl)
 {
-   register i;
+   register int i;
    char     label[100];
    
    printf("--->  postorder list  <---\n\n");
