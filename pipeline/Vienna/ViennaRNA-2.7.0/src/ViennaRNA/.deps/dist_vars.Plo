@@ -1,2 +1,0 @@
-dist_vars.lo: dist_vars.c ../../src/ViennaRNA/dist_vars.h
-../../src/ViennaRNA/dist_vars.h:

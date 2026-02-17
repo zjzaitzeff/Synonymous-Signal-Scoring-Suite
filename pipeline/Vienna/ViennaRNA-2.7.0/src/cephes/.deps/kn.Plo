@@ -1,2 +1,0 @@
-../cephes/kn.lo: ../cephes/kn.c ../cephes/mconf.h
-../cephes/mconf.h:
