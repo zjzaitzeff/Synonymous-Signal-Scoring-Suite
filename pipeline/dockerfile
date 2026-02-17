@@ -33,7 +33,6 @@ RUN conda create -y -n vienna_env \
     python=3.12.2 \
     "numpy<2" \
     viennarna \
-    miranda && \
     conda clean -afy
 
 SHELL ["bash", "-c"]
