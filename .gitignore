@@ -1,6 +1,6 @@
 .DS_Store
+.vscode/*
 hg38.fa
 hg38.fa.fai
 /miRNA_test
-/inputs_test
 /pipeline/pita/lib/TEST
