@@ -18,8 +18,8 @@ char const* const RNAddG_EXE_DIR  = "pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs";
 
 //#############################################################################
 vector<string> extract_sequence(int start, int end, int us, int ds, string sequence);
-vector<string> getddG(vector<string> vIn, int downstream_rest);
-vector<string> getdGduplexes(vector<string> vIn);
+vector<string> getddG(vector<string> vIn, int downstream_rest, string prefix);
+vector<string> getdGduplexes(vector<string> vIn, string prefix);
 vector<string> split(const string &s, char delim);
 void join_and_push(vector<string> vIn, char delimit, vector<string> &vOut);
 void loadArg(int argc, const char **argv, const char *flag, int& var);
@@ -110,8 +110,8 @@ int main(int argc, char **argv){
   int arraySize = headerInputArray.size();
   cerr << "\nComputing " << arraySize << " results: ";
 
-  vector<string> dGduplexesOutputArray = getdGduplexes(dGduplexesInputArray);
-  vector<string> ddGOutputArray        = getddG(ddGInputArray, downstream_rest);
+  vector<string> dGduplexesOutputArray = getdGduplexes(dGduplexesInputArray, prefix);
+  vector<string> ddGOutputArray        = getddG(ddGInputArray, downstream_rest, prefix);
 
   int i;
   char del = '\t';
@@ -134,11 +134,13 @@ int main(int argc, char **argv){
 }
 
 //#############################################################################
-vector<string> getdGduplexes(vector<string> vIn){
+vector<string> getdGduplexes(vector<string> vIn, string prefix){
     vector<string> vOut;
     int insize = vIn.size();
+
+    string seqfile1 = prefix + "tmp_seqfile1";
     
-    ofstream myfile("tmp_seqfile1");
+    ofstream myfile(seqfile1);
     if(myfile.is_open()){
       int i;
       char del = '\t';
@@ -161,7 +163,7 @@ vector<string> getdGduplexes(vector<string> vIn){
     //Call RNAduplex and extract result dGs and length
     int ii;
     std::stringstream cmd;
-    cmd << " " <<  RNAddG_EXE_DIR << "/RNAduplex -5 0 < tmp_seqfile1";
+    cmd << " " <<  RNAddG_EXE_DIR << "/RNAduplex -5 0 < " + seqfile1;
 
     cerr << "Calling RNAduplex with " << insize << " targets... ";
 
@@ -193,12 +195,14 @@ vector<string> getdGduplexes(vector<string> vIn){
     return vOut;
 }
 //.............................................................................
-vector<string> getddG(vector<string> vIn, int downstream_rest){
+vector<string> getddG(vector<string> vIn, int downstream_rest, string prefix){
   vector<string> vOut;
   string upstream_rest;
   vector<string> seq_area;
 
-  ofstream myfile("tmp_seqfile2");
+  string seqfile2 = prefix + "tmp_seqfile2";
+
+  ofstream myfile(seqfile2);
   if(myfile.is_open()){
     int i;
     char del = '\t';
@@ -239,7 +243,7 @@ vector<string> getddG(vector<string> vIn, int downstream_rest){
   int target_len = stoi(bindEnd) - stoi(bindStart) + 1 + downstream_rest;
 
   std::stringstream cmd;
-  cmd << " " << RNAddG_EXE_DIR << "/RNAddG4 -u " << upstream_rest << " -s " << bindEnd << " -f " << to_string(target_len) << " -t " << to_string(target_len) << " < tmp_seqfile2";
+  cmd << " " << RNAddG_EXE_DIR << "/RNAddG4 -u " << upstream_rest << " -s " << bindEnd << " -f " << to_string(target_len) << " -t " << to_string(target_len) << " < " << seqfile2;
 
   int ii;
   cerr <<  "Calling RNAddG with " << vIn.size() << " targets...";
