@@ -38,14 +38,11 @@ if ($output_dir ne "")
 	$output_dir .= "/";
 }
 
-
 my $echoed_pt_args = 
   echo_arg_quoted("l", \%args) .
   echo_arg_quoted("gu", \%args) .
   echo_arg_quoted("m", \%args) .
   echo_arg_quoted("loop", \%args);
- 
-my $r = int(rand(100000));
 
 if ($utr_fn eq "") { die "Must provide UTR fasta file.\n"; }
 if ($mir_fn eq "") { die "Must provide microRNA fasta file.\n";}
@@ -54,54 +51,54 @@ if ($mir_fn eq "") { die "Must provide microRNA fasta file.\n";}
 
 if ($use_stab)
 {
-	dsystem ("cp $utr_fn tmp_utr_stab_$r");
-	dsystem ("cp $mir_fn tmp_mir_stab_$r");	
+	dsystem ("cp $utr_fn ${prefix}tmp_utr_stab");
+	dsystem ("cp $mir_fn ${prefix}tmp_mir_stab");	
 }
 else
 {
-	dsystem ("cat $utr_fn | ${scriptDir}/dos2unix.pl | ${scriptDir}/fasta2stab.pl > tmp_utr_stab_$r");
-	dsystem ("cat $mir_fn | ${scriptDir}/dos2unix.pl | ${scriptDir}/fasta2stab.pl > tmp_mir_stab_$r");
+	dsystem ("cat $utr_fn | ${scriptDir}/dos2unix.pl | ${scriptDir}/fasta2stab.pl > ${prefix}tmp_utr_stab");
+	dsystem ("cat $mir_fn | ${scriptDir}/dos2unix.pl | ${scriptDir}/fasta2stab.pl > ${prefix}tmp_mir_stab");
 }
 
 if ($upstream_fn eq "")
 {
-	dsystem ("cat tmp_utr_stab_$r " .
+	dsystem ("cat ${prefix}tmp_utr_stab " .
 			 "| cut -f 1 " .
 			 "| ${scriptDir}/add_column.pl -s $POLY_A " .
-			 "> tmp_prefix_$r;");
+			 "> ${prefix}tmp_prefix;");
 }
 else
 {
 	if ($use_stab)
 	{
-		dsystem ("cp $upstream_fn tmp_upstream_stab_$r");
+		dsystem ("cp $upstream_fn ${prefix}tmp_upstream_stab");
 	}
 	else
 	{
-		dsystem ("cat $upstream_fn | ${scriptDir}/fasta2stab.pl > tmp_upstream_stab_$r");
+		dsystem ("cat $upstream_fn | ${scriptDir}/fasta2stab.pl > ${prefix}tmp_upstream_stab");
 	}
 	
-	dsystem ("cat tmp_utr_stab_$r " .
+	dsystem ("cat ${prefix}tmp_utr_stab " .
 			 "| cut -f 1 " .
 			 "| ${scriptDir}/add_column.pl -s $POLY_A " .
-			 "| ${scriptDir}/join.pl -o A - tmp_upstream_stab_$r " .
+			 "| ${scriptDir}/join.pl -o A - ${prefix}tmp_upstream_stab " .
 			 "| ${scriptDir}/merge_columns.pl -1 1 -2 2 " .
-			 "> tmp_ext_utr_$r;");
+			 "> ${prefix}tmp_ext_utr;");
 	
-	dsystem ("cat tmp_ext_utr_$r " .
+	dsystem ("cat ${prefix}tmp_ext_utr " .
 			 "| ${scriptDir}/stab2length.pl " .
 			 "| ${scriptDir}/cut.pl -f 1,1,2,2 " .
 			 "| ${scriptDir}/modify_column.pl -c 2 -s " . ($CDS_FLANK-1) . " " .
-			 ">tmp_ext_utr_pos_$r");
+			 "> ${prefix}tmp_ext_utr_pos");
 			 
-	dsystem ("cat tmp_ext_utr_$r " .
-			 "| ${scriptDir}/extract_sequence.pl -f tmp_ext_utr_pos_$r " .
-			 "> tmp_prefix_$r");
+	dsystem ("cat ${prefix}tmp_ext_utr " .
+			 "| ${scriptDir}/extract_sequence.pl -f ${prefix}tmp_ext_utr_pos " .
+			 "> ${prefix}tmp_prefix");
 }
 
 my $ext_utr_fn = $output_dir . $prefix . "ext_utr.stab";
 
-dsystem ("${scriptDir}/join.pl tmp_prefix_$r tmp_utr_stab_$r " .
+dsystem ("${scriptDir}/join.pl ${prefix}tmp_prefix ${prefix}tmp_utr_stab " .
          "| ${scriptDir}/add_column.pl -s $POLY_A " .
          "| ${scriptDir}/merge_columns.pl -1 1 -2 2 " .
          "| ${scriptDir}/merge_columns.pl -1 1 -2 2 " .
@@ -112,25 +109,25 @@ dsystem ("${scriptDir}/join.pl tmp_prefix_$r tmp_utr_stab_$r " .
 ## Step 1: Search potential targets
 
 print STDERR "Finding potential targets...\n";
-dsystem ("${scriptDir}/find_potential_mirna_targets.pl tmp_utr_stab_$r -f tmp_mir_stab_$r $echoed_pt_args > tmp_pt_$r");
+dsystem ("${scriptDir}/find_potential_mirna_targets.pl ${prefix}tmp_utr_stab -f ${prefix}tmp_mir_stab $echoed_pt_args > ${prefix}tmp_pt");
 
-my $n_potential_targets = `wc -l tmp_pt_$r | sed 's/^ *//g' | cut -f 1 -d ' '`;
+my $n_potential_targets = `wc -l ${prefix}tmp_pt | sed 's/^ *//g' | cut -f 1 -d ' '`;
 if (length($limit) > 0 and $n_potential_targets > $limit)
 {
-   	dsystem ("/bin/rm -rf tmp_prefix_$r tmp_ext_utr_$r tmp_ext_utr_pos_$r tmp_prefix_$r tmp_pt_$r tmp_utr_stab_$r tmp_mir_stab_$r tmp_upstream_stab_$r");
+  dsystem ("/bin/rm -rf ${prefix}tmp_prefix ${prefix}tmp_ext_utr ${prefix}tmp_ext_utr_pos ${prefix}tmp_prefix ${prefix}tmp_pt ${prefix}tmp_utr_stab ${prefix}tmp_mir_stab ${prefix}tmp_upstream_stab");
 	exit(1);
 }
 
 ## Step 2: Compute site scores
-my $file_outputTXT = "output4RNAddG_compute_CPP";
+my $file_outputTXT = "${prefix}output4RNAddG_compute_CPP";
 print STDERR "Computing site scores...\n";
-dsystem ("cat tmp_pt_$r " .
+dsystem ("cat ${prefix}tmp_pt " .
                  "| ${scriptDir}/join.pl -1 2 - $ext_utr_fn " .
                  "| ${scriptDir}/cut.pl -f 1-9,11- " .
                  "| ${scriptDir}/modify_column.pl -c 2,3 -a $CDS_FLANK " .
                  "> " . $file_outputTXT );
 #cpp:
-dsystem ("${scriptDir}/RNAddG_compute_CPP  $file_outputTXT  -ddgarea $DDG_AREA -upstream_rest $FLANK_UP -downstream_rest $FLANK_DOWN " .
+dsystem ("${scriptDir}/RNAddG_compute_CPP  $file_outputTXT -prefix ${prefix} -ddgarea $DDG_AREA -upstream_rest $FLANK_UP -downstream_rest $FLANK_DOWN " .
 #                "| ${scriptDir}/RNAddG_compute.pl -ddgarea $DDG_AREA -upstream_rest $FLANK_UP -downstream_rest $FLANK_DOWN " .
                  "| ${scriptDir}/modify_column.pl -c 2,3 -s $CDS_FLANK " .
                  "| ${scriptDir}/modify_column.pl -c 9,10,11,12,13,14 -m '\"-1\"' " .
@@ -138,13 +135,13 @@ dsystem ("${scriptDir}/RNAddG_compute_CPP  $file_outputTXT  -ddgarea $DDG_AREA -
                  "| ${scriptDir}/modify_column.pl -c 15 -sc 14 " .
                  "| ${scriptDir}/cut.pl -f 1-12,14-16,13 " .
                  "| ${scriptDir}/modify_column.pl -c 9,10,11,12,13,14,15 -p 2 -m '\"-1\"' " .
-                 "| ${scriptDir}/cap.pl \"UTR,microRNA,Start,End,Seed,Mismatchs,G:U,Loop,Site size,dGduplex,dG5,dG3,dG0,dG1,dGopen,ddG\" " .
+                 "| ${scriptDir}/cap.pl \"UTR,microRNA,Start,End,Seed,Mismatches,G:U,Loop,Site size,dGduplex,dG5,dG3,dG0,dG1,dGopen,ddG\" " .
                  "> " . $output_dir . $prefix . "pita_results.tab");
 
 ## Clean up
 if (not ($debug))
 {
-	dsystem ("/bin/rm -rf tmp_prefix_$r tmp_ext_utr_$r tmp_ext_utr_pos_$r tmp_prefix_$r tmp_pt_$r tmp_utr_stab_$r tmp_mir_stab_$r tmp_upstream_stab_$r");
+	dsystem ("/bin/rm -rf ${prefix}tmp_prefix ${prefix}tmp_ext_utr ${prefix}tmp_ext_utr_pos ${prefix}tmp_prefix ${prefix}tmp_pt ${prefix}tmp_utr_stab ${prefix}tmp_mir_stab ${prefix}tmp_upstream_stab");
 }
 
 exit (0);

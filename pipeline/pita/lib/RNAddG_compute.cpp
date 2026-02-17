@@ -13,8 +13,8 @@
 
 using namespace std;
 
-char const* const RNAHYBRID_EXE_DIR = "Bin/RNAHybrid/RNAhybrid-2.1/src";
-char const* const RNAddG_EXE_DIR  = "Bin/ViennaRNA/ViennaRNA-1.6/Progs";
+char const* const RNAHYBRID_EXE_DIR = "pita/Bin/RNAHybrid/RNAhybrid-2.1/src";
+char const* const RNAddG_EXE_DIR  = "pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs";
 
 //#############################################################################
 vector<string> extract_sequence(int start, int end, int us, int ds, string sequence);
@@ -36,6 +36,7 @@ int main(int argc, char **argv){
   	return 0;
   }
   //Define variable and set default
+  char *prefix        = NULL;
   int ddG_area        = 70;
   int FULL_TL         = 50;
   int DDG_OPEN        = 25;
@@ -48,6 +49,7 @@ int main(int argc, char **argv){
   int no_force        = 0;
   
   //Load arg from command line..
+  getCmdLineArgumentString(argc,(const char **)argv, "prefix", &prefix);
   loadArg(argc,(const char **)argv, "tl",              FULL_TL);
   loadArg(argc,(const char **)argv, "dgtl",            DDG_OPEN);
   loadArg(argc,(const char **)argv, "3max",            include_3max);
@@ -242,7 +244,7 @@ vector<string> getddG(vector<string> vIn, int downstream_rest){
   int ii;
   cerr <<  "Calling RNAddG with " << vIn.size() << " targets...";
 
-  cerr << "\n( command: "<< cmd.str()  << ")\n\n";
+  cerr << "\n( command: "<< cmd.str() << " )\n\n";
 
   //my @resArray = split (/\n/, `$cmd`);
   string result_of_cmd = GetStdoutFromCommand(cmd.str());
