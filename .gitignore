@@ -4,6 +4,8 @@ hg38.fa
 hg38.fa.fai
 /miRNA_test
 /pipeline/pita/lib/TEST
+
+# hardware-specific ViennaRNA build files
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/config.log
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/config.h
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/config.status
@@ -15,3 +17,26 @@ pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.spec
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.yml
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.exists
 /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Perl/MYMETA.json
+
+# hardware-specific ViennaRNA programs
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Kinfold/Kinfold
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/lib/libRNA.a
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Perl/blib/arch/auto/RNA/RNA.bundle
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAalifold
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAcofold
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAdistance
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAduplex
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAeval
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAfold
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAheat
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAinverse
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNALfold
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNApaln
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNApdist
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAplfold
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAplot
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAsubopt
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/g2-0.70/libg2.a
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/src/RNAforester
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/b2ct
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/popt
