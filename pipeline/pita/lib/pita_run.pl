@@ -127,7 +127,7 @@ dsystem ("cat ${prefix}tmp_pt " .
                  "| ${scriptDir}/modify_column.pl -c 2,3 -a $CDS_FLANK " .
                  "> " . $file_outputTXT );
 #cpp:
-dsystem ("${scriptDir}/RNAddG_compute_CPP  $file_outputTXT -prefix ${prefix} -ddgarea $DDG_AREA -upstream_rest $FLANK_UP -downstream_rest $FLANK_DOWN " .
+dsystem ("${scriptDir}/RNAddG_compute_CPP $file_outputTXT -prefix ${prefix} -ddgarea $DDG_AREA -upstream_rest $FLANK_UP -downstream_rest $FLANK_DOWN " .
 #                "| ${scriptDir}/RNAddG_compute.pl -ddgarea $DDG_AREA -upstream_rest $FLANK_UP -downstream_rest $FLANK_DOWN " .
                  "| ${scriptDir}/modify_column.pl -c 2,3 -s $CDS_FLANK " .
                  "| ${scriptDir}/modify_column.pl -c 9,10,11,12,13,14 -m '\"-1\"' " .
@@ -141,7 +141,7 @@ dsystem ("${scriptDir}/RNAddG_compute_CPP  $file_outputTXT -prefix ${prefix} -dd
 ## Clean up
 if (not ($debug))
 {
-	dsystem ("/bin/rm -rf ${prefix}tmp_prefix ${prefix}tmp_ext_utr ${prefix}tmp_ext_utr_pos ${prefix}tmp_prefix ${prefix}tmp_pt ${prefix}tmp_utr_stab ${prefix}tmp_mir_stab ${prefix}tmp_upstream_stab");
+	dsystem ("/bin/rm -rf ${prefix}tmp_prefix ${prefix}tmp_ext_utr ${prefix}tmp_ext_utr_pos ${prefix}tmp_prefix ${prefix}tmp_pt ${prefix}tmp_utr_stab ${prefix}tmp_mir_stab ${prefix}tmp_upstream_stab $file_outputTXT ${prefix}tmp_seqfile1 ${prefix}tmp_seqfile2");
 }
 
 exit (0);
