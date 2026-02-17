@@ -132,6 +132,65 @@ int main(int argc, char **argv){
 }
 
 //#############################################################################
+vector<string> getdGduplexes(vector<string> vIn){
+    vector<string> vOut;
+    int insize = vIn.size();
+    
+    ofstream myfile("tmp_seqfile1");
+    if(myfile.is_open()){
+      int i;
+      char del = '\t';
+      for(i=0; i<insize; i++){
+        string oneTarget = vIn[i];
+        vector<string> vSplit = split(oneTarget, del);
+        int j;
+        for(j=0; j<vSplit.size(); j++){
+          myfile << vSplit[j] << "\n";
+        }
+      }
+      myfile.close();
+    }
+    else {
+      cout << "Could not open temporary sequence file.\n";
+      cerr << "Could not open temporary sequence file.\n";
+      std::abort();
+    }
+
+    //Call RNAduplex and extract result dGs and length
+    int ii;
+    std::stringstream cmd;
+    cmd << " " <<  RNAddG_EXE_DIR << "/RNAduplex -5 0 < tmp_seqfile1";
+
+    cerr << "Calling RNAduplex with " << insize << " targets... ";
+
+    //my $result_of_cmd = `$cmd`;
+    string result_of_cmd = GetStdoutFromCommand(cmd.str());
+    vector<string> resArray = split(result_of_cmd, '\n');
+
+    int outsize = resArray.size();
+
+    if(insize != outsize) {
+      cout << "RNAduplex failure. Result was " << result_of_cmd << "\n";
+      cerr << "RNAduplex failure. Result was " << result_of_cmd << "\n";
+      std::abort();
+    }
+    
+    for(ii=0; ii<outsize; ii++){
+      string resline = resArray[ii];
+      vector<string> items  = split(resline, '\t');
+      if (items.size() < 10) {
+          std::cerr << "FATAL: RNAduplex output line has too few tab fields.\n"
+                    << "Need at least 10 fields (0..9), got " << items.size() << "\n"
+                    << "Line: [" << resline << "]\n";
+          std::abort();
+      }
+      vector<string> small = {items[6], items[7], items[8], items[9]};
+      join_and_push(small, '\t', vOut);
+    }
+
+    return vOut;
+}
+//.............................................................................
 vector<string> getddG(vector<string> vIn, int downstream_rest){
   vector<string> vOut;
   string upstream_rest;
@@ -215,65 +274,6 @@ vector<string> extract_sequence(int start, int end, int us, int ds, string seque
     return result;
 }
 //.............................................................................
-vector<string> getdGduplexes(vector<string> vIn){
-    vector<string> vOut;
-    int insize = vIn.size();
-    
-    ofstream myfile("tmp_seqfile1");
-    if(myfile.is_open()){
-      int i;
-      char del = '\t';
-      for(i=0; i<insize; i++){
-        string oneTarget = vIn[i];
-        vector<string> vSplit = split(oneTarget, del);
-        int j;
-        for(j=0; j<vSplit.size(); j++){
-          myfile << vSplit[j] << "\n";
-        }
-      }
-      myfile.close();
-    }
-    else {
-      cout << "Could not open temporary sequence file.\n";
-      cerr << "Could not open temporary sequence file.\n";
-      std::abort();
-    }
-
-    //Call RNAduplex and extract result dGs and length
-    int ii;
-    std::stringstream cmd;
-    cmd << " " <<  RNAddG_EXE_DIR << "/RNAduplex -5 0 < tmp_seqfile1";
-
-    cerr << "Calling RNAduplex with " << insize << " targets... ";
-
-    //my $result_of_cmd = `$cmd`;
-    string result_of_cmd = GetStdoutFromCommand(cmd.str());
-    vector<string> resArray = split(result_of_cmd, '\n');
-
-    int outsize = resArray.size();
-
-    if(insize != outsize) {
-      cout << "RNAduplex failure. Result was " << result_of_cmd << "\n";
-      cerr << "RNAduplex failure. Result was " << result_of_cmd << "\n";
-      std::abort();
-    }
-    
-    for(ii=0; ii<outsize; ii++){
-      string resline = resArray[ii];
-      vector<string> items  = split(resline, '\t');
-      if (items.size() < 10) {
-          std::cerr << "FATAL: RNAduplex output line has too few tab fields.\n"
-                    << "Need at least 10 fields (0..9), got " << items.size() << "\n"
-                    << "Line: [" << resline << "]\n";
-          std::abort();
-      }
-      vector<string> small = {items[6], items[7], items[8], items[9]};
-      join_and_push(small, '\t', vOut);
-    }
-
-    return vOut;
-}
-//.............................................................................
 void join_and_push(vector<string> vIn, char delimit, vector<string> &vOut){
     ostringstream oss;
     string d ;
@@ -321,7 +321,7 @@ string GetStdoutFromCommand(string cmd) {
 }
 //.............................................................................
 void printHelp(){
-printf("Usage: RNAddG_compute.pl <file>\n\n");
+printf("Usage: RNAddG_compute <file>\n\n");
 printf("	Compute the dG energies of potential target sites whose seed is given in the external\n");
 printf("	tab file.\n\n");
 printf("	Output consists of the input ID, followed by the following:\n\n");
