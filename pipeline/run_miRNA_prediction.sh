@@ -132,15 +132,11 @@ echo -e "\nStarting miRanda prediction"
 echo -e "\nStarting PITA prediction"
 (
     start_pita=$(date +%s)
-    # cd to output directory to run PITA
-    currentDir=$(pwd)
-    cd $output
-    "/pipeline/pita/pita_prediction.pl" -utr "/pipeline/$mRNAFasta" -mir "/pipeline/$miRNAFasta" -prefix "pipeline/$output" > "${output}/pita.log" 2>&1
+    "./pita/pita_prediction.pl" -utr "$mRNAFasta" -mir "$miRNAFasta" -prefix "$output" > "${output}/pita.log" 2>&1
     if [ $? -ne 0 ]; then
         echo "Error: PITA prediction failed. See the log file: ${output}pita.log"
         exit 1
     else
-        cd $currentDir
         end_pita=$(date +%s)
         echo "PITA finished in $((end_pita - start_pita)) seconds"
     fi
@@ -153,7 +149,7 @@ echo -e "\nStarting TargetScan prediction"
     if [ -f "${output}targetscan_output.tsv" ]; then
         rm "${output}targetscan_output.tsv"
     fi
-    /pipeline/TargetScan/targetscan_70.pl $miRNATargetScan $mRNATargetScan "${output}targetscan_output.tsv" > "${output}targetscan.log" 2>&1
+    TargetScan/targetscan_70.pl $miRNATargetScan $mRNATargetScan "${output}targetscan_output.tsv" > "${output}targetscan.log" 2>&1
     if [ $? -ne 0 ]; then
         echo "Error: TargetScan prediction failed. See the log file: ${output}targetscan.log"
         exit 1
@@ -161,20 +157,6 @@ echo -e "\nStarting TargetScan prediction"
         end_targetscan=$(date +%s)
         echo "TargetScan finished in $((end_targetscan - start_targetscan)) seconds"
     fi
-) &
-
-# TODO need to auto-interpret the output file
-# TODO paccmit-cds expects CDS fasta, not mRNA fasta
-# echo -e "\nRunning PACCMIT-CDS prediction"
-# (
-#     start_paccmit=$(date +%s)
-#     currentDir=$(pwd)
-#     relativePathToCurrentDir=$(realpath --relative-to="$output" "$currentDir")
-#     cd $output
-#     "${relativePathToCurrentDir}/paccmit-cds/paccmit-cds" -g "${relativePathToCurrentDir}/$mRNAFasta" -m "${relativePathToCurrentDir}/$miRNAFasta" -i 8 > "${relativePathToCurrentDir}/${output}paccmit.log" 2>&1
-#     cd $currentDir
-#     end_paccmit=$(date +%s)
-#     echo "PACCMIT-CDS finished in $((end_paccmit - start_paccmit)) seconds"
 # ) &
 
 # wait for all background processes to finish
@@ -182,4 +164,4 @@ wait
 
 # run output interpreter
 echo -e "\nRunning output interpreter:"
-python interpretOutputs.py $mRNAFasta $output
+python3 interpretOutputs.py $mRNAFasta $output
