@@ -4,3 +4,14 @@ hg38.fa
 hg38.fa.fai
 /miRNA_test
 /pipeline/pita/lib/TEST
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/config.log
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/config.h
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/config.status
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/Makefile*
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.Po
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.o
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.1
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.spec
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.yml
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.exists
+/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Perl/MYMETA.json
