@@ -29,15 +29,15 @@ my $gxp = get_arg("gxp", "", \%args);
 
 if (length($utr_fn) == 0)
 {
-   die ("Error: must specifiy a UTR file (-utr)");
+   die ("Error: must specify a UTR file (-utr)");
 }
 if (length($mir_fn) == 0)
 {
-   die ("Error: must specifiy a miRs file (-mir)");
+   die ("Error: must specify a miRs file (-mir)");
 }
 if (length($prefix) == 0)
 {
-   die ("Error: must specifiy a prefix for the output file(s) (-prefix)");
+   die ("Error: must specify a prefix for the output file(s) (-prefix)");
 }
 
 my $pid = $$;
