@@ -16,7 +16,20 @@ pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.1
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.spec
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.yml
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.exists
-/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Perl/MYMETA.json
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.bs
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.pm
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/*.3pm
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Perl/MYMETA.json
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/g2-0.70/include/g2_PS.h
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/g2-0.70/include/g2_FIG.h
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/g2-0.70/include/g2.h
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/g2-0.70/perl/g2.pm
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/g2-0.70/g2_perl/G2.pm
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Perl/blib/man3/RNA.3pm
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Perl/blib/lib/RNA.pm
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Perl/RNA.pm
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Perl/RNA.bs
+pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Perl/pm_to_blib
 
 # hardware-specific ViennaRNA programs
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Kinfold/Kinfold
@@ -40,3 +53,4 @@ pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/g2-0.70/libg2.a
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/src/RNAforester
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/b2ct
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/popt
+
