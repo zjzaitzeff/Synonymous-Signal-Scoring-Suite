@@ -20,6 +20,7 @@
 
 static void  print_struc(duplexT const *dup);
 double LogOfSumOfExps (double* exps, int num_exps);
+void read_parameter_file(const char fname[]);
 
 /* @unused@ */
 static char     rcsid[] = "$Id: RNAfold.c,v 1.18 2005/10/30 20:07:12 ivo Exp $";
