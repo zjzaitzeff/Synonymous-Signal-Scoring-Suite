@@ -3,22 +3,19 @@
     1. Move unused files to the "old" folder
     2. Rename files so it's clearer which ones to run first, second, etc.
     3. Document the pipeline (I've written my process here, but we need a more generic process for the user, ideally with as few steps as possible)
-2. Consider Enformer instead of Sei
-3. Main pipeline
+2. Main pipeline
     1. Put everything into one file so users only have to run one command (vcf2fasta, prep_single_variant_vcfs.py, and bash get_data_pipeline_copy.sh)
     2. Reorganize the main pipeline's inputs to use options so order matters less, or consider if the order is good right now. Remove default options.
     3. Remove commented out code and add any necessary comments
     4. Test running without slurm option- might run each variant sequentially
     5. Better text at end (not just All done!)
     6. Make it more obvious to run the master summary script after the main pipeline finishes
-4. Print the value determined by Sei instead of interpreting it before putting it in the summary.tsv
-5. Consolidate required reference files
+3. Consolidate required reference files
     1. duplicate ref FASTAs used by Sei, SpliceAI, and vcf2fasta- can we have them all use the vcf2fasta one?
     2. We don't need most of the reference files (CDS, RNA)
-6. DOCKER :|
-7. What options will the user want that we haven't made available?
-8. Revisit the wij file- we tried using gTAI, but the values were REALLY weird. Is there a better file we should use? Do we want to do any tissue/cell-specific stuff?
-9. Implement and test the features listed as TODO throughout the pipeline
+4. What options will the user want that we haven't made available?
+5. Revisit the wij file- we tried using gTAI, but the values were REALLY weird. Is there a better file we should use? Do we want to do any tissue/cell-specific stuff?
+6. Implement and test the features listed as TODO throughout the pipeline
     1. vcf2fasta
         1. Make sure all features/options are also implemented for GTFs and BED files
         2. Add an "ignore samples" option that creates a new VCF with all samples removed. vcf2fasta then can treat this file as REF ALT
@@ -50,9 +47,9 @@
         3. Reorganize functions
         4. Revisit the PLX mechanic
         5. "Hardcode" the paths to output files instead of using a for loop
-10. Report effect size for GWAS synonymous variants tested
-11. Can we do fine mapping on the GWAS synonymous variants before running them through out pipeline?
-12. Adapt the pipeline to work for other species too
+7. Report effect size for GWAS synonymous variants tested
+8. Can we do fine mapping on the GWAS synonymous variants before running them through out pipeline?
+9. Adapt the pipeline to work for other species too
 	1. SpliceAI needs to run on sequences when the species is not human
 	2. Sei needs species-specific reference genome
 	3. What do we do about the miRNA motif file?
