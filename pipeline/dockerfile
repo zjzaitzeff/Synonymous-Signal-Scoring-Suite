@@ -1,77 +1,133 @@
 FROM ubuntu:22.04
 
-# System deps
+# -----------------------------
+# 1. System dependencies
+# -----------------------------
 RUN apt-get update && apt-get install -y \
+    ca-certificates \
     wget bzip2 bash \
     build-essential gcc g++ make \
     zlib1g-dev libbz2-dev liblzma-dev \
     libglib2.0-0 libsm6 libxext6 libxrender1 \
+    tabix bc \
+    && update-ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Miniconda
-# TODO add other architectures here
+# -----------------------------
+# 2. Install Miniconda
+# -----------------------------
 ARG TARGETARCH
 RUN set -eux; \
-      case "$TARGETARCH" in \
-        "amd64")  MINICONDA=Miniconda3-latest-Linux-x86_64.sh ;; \
-        "arm64")  MINICONDA=Miniconda3-latest-Linux-aarch64.sh ;; \
+    case "$TARGETARCH" in \
+        amd64) MINICONDA=Miniconda3-latest-Linux-x86_64.sh ;; \
+        arm64) MINICONDA=Miniconda3-latest-Linux-aarch64.sh ;; \
         *) echo "Unsupported architecture: $TARGETARCH" && exit 1 ;; \
-      esac && \
-      wget "https://repo.anaconda.com/miniconda/${MINICONDA}" -O miniconda.sh && \
-      bash miniconda.sh -b -p /opt/conda && \
-      rm miniconda.sh
+    esac && \
+    wget --no-check-certificate \
+    "https://repo.anaconda.com/miniconda/${MINICONDA}" \
+    -O miniconda.sh && \
+    bash miniconda.sh -b -p /opt/conda && \
+    rm miniconda.sh
 
 ENV PATH="/opt/conda/bin:${PATH}"
 
+# Accept Conda TOS non-interactively
 RUN conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main && \
     conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
 
-# Create conda env
+# -----------------------------
+# 3. Create conda environment
+# -----------------------------
 RUN conda create -y -n vienna_env \
     -c conda-forge \
     -c bioconda \
-    python=3.12.2 \
+    python=3.10 \
     "numpy<2" \
+    setuptools \
     viennarna \
-    conda clean -afy
+    miranda \
+    pysam \
+    gxx_linux-64 \
+    gcc_linux-64 \
+    && conda clean -afy
 
+# -----------------------------
+# 4. Shell + environment + Compiler Symlinks
+# -----------------------------
 SHELL ["bash", "-c"]
-
 ENV CONDA_DEFAULT_ENV=vienna_env
 ENV PATH="/opt/conda/envs/vienna_env/bin:${PATH}"
 
+# Create symlinks so Perl find the "Conda" compiler name but uses system gcc
+RUN ln -s /usr/bin/gcc /usr/bin/x86_64-conda-linux-gnu-gcc && \
+    ln -s /usr/bin/g++ /usr/bin/x86_64-conda-linux-gnu-g++ && \
+    ln -s /usr/include/locale.h /usr/include/xlocale.h
+
+# -----------------------------
+# 5. Copy pipeline
+# -----------------------------
 WORKDIR /pipeline
 COPY . /pipeline/
 
-# Fix CRLF + permissions
-RUN sed -i 's/\r$//' /pipeline/set_up_vienna.sh && \
-    sed -i 's/\r$//' /pipeline/run_vienna.sh && \
-    sed -i 's/\r$//' /pipeline/predict_one_variant.sh
+# -----------------------------
+# 6. COMPILATION: ViennaRNA 1.6 & PITA
+# -----------------------------
 
-RUN chmod +x /pipeline/set_up_vienna.sh /pipeline/run_vienna.sh /pipeline/predict_one_variant.sh
+# Build ViennaRNA 1.6
+WORKDIR /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6
+RUN chmod +x configure && \
+    # We export include paths so the compiler finds system headers (string.h, etc.)
+    export C_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
+    export CPLUS_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
+    ./configure CFLAGS="-std=gnu89 -g -O2 -fPIC -fcommon" && \
+    make
 
-# Run setup inside env
-RUN source /opt/conda/bin/activate vienna_env && \
-    /pipeline/set_up_vienna.sh
+# Compile RNAddG4
+WORKDIR /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs
+RUN export C_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
+    gcc -DHAVE_CONFIG_H -I. -I. -I.. -I../H -std=gnu89 -g -O2 -fPIC \
+    -MT RNAddG4.o -MD -MP -MF ".deps/RNAddG4.Po" -c -o RNAddG4.o RNAddG4.c && \
+    gcc -std=gnu89 -g -O2 -fPIC -o RNAddG4 RNAddG4.o ../lib/libRNA.a -lm
 
-# Install pipeline + Enformer deps in the conda env
-RUN /opt/conda/bin/conda run -n vienna_env pip install --no-cache-dir \
-    scipy spliceai setuptools docopt selene-sdk \
-    torch torchvision pandas tqdm argparse six pysam \
-    tensorflow tensorflow_hub kipoiseq pyfaidx \
-    matplotlib seaborn joblib scikit-learn
+# Compile RNAddG_compute
+WORKDIR /pipeline/pita/lib
+RUN export CPLUS_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
+    g++ -std=c++11 RNAddG_compute.cpp -o RNAddG_compute_CPP
 
-# Permissions for external tools
-RUN chmod +x /pipeline/miRanda/miranda && \
-    chmod +x /pipeline/TargetScan/targetscan_70.pl
+# -----------------------------
+# 7. Fix line endings + permissions
+# -----------------------------
+WORKDIR /pipeline
+RUN find /pipeline -type f -name "*.sh" -exec sed -i 's/\r$//' {} \; && \
+    chmod +x \
+    /pipeline/*.sh \
+    /pipeline/miRanda/miranda \
+    /pipeline/TargetScan/targetscan_70.pl \
+    /pipeline/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAddG4 \
+    /pipeline/lib/RNAddG_compute_CPP || true
 
-# (OPTIONAL) if Enformer has a run script:
-RUN if [ -f /pipeline/enformer/enformer_run.sh ]; then chmod +x /pipeline/enformer/enformer_run.sh; fi
+# -----------------------------
+# 7. Python dependencies (inside conda env)
+# -----------------------------
+RUN /opt/conda/bin/conda run -n vienna_env \
+    pip install --no-cache-dir --upgrade pip setuptools==69.5.1 && \
+    /opt/conda/bin/conda run -n vienna_env \
+    pip install --no-cache-dir \
+    scipy spliceai docopt selene-sdk \
+    torch torchvision pandas tqdm six \
+    tensorflow tensorflow_hub \
+    kipoiseq pyfaidx \
+    matplotlib seaborn joblib scikit-learn \
+    pkg_resources
 
-RUN echo "source /opt/conda/bin/activate vienna_env" >> ~/.bashrc
+# -----------------------------
+# 8. Default entrypoint
+# -----------------------------
+RUN chmod +x /pipeline/super_synonymous_signal_scoring_suite.sh
 
-ENTRYPOINT ["/opt/conda/bin/conda", "run", "-n", "vienna_env", "/pipeline/predict_one_variant.sh"]
+ENTRYPOINT ["/opt/conda/bin/conda","run", "--no-capture-output", "-n", "vienna_env", "bash", "/pipeline/super_synonymous_signal_scoring_suite.sh"]
 CMD []
+
 
 
 #docker run --rm -v $(pwd)/../inputs_test:/app/inputs_test -v $(pwd)/../output_vienna:/app/output_vienna vienna /app/inputs_test/CDS-NP_056480.1-12-53315126-MANE.fa /app/output_vienna
@@ -81,19 +137,13 @@ CMD []
 #build:
     #docker build -t pipeline_snv .
 #test input:
-    #docker run --rm -v $(pwd)/../inputs_test:/pipeline/inputs_test -v $(pwd)/../outputs_test:/pipeline/outputs_test pipeline_snv /pipeline/inputs_test /pipeline/outputs_test /pipeline/ref/miR_Family_Info_Human.fa 500
-    #docker run --rm -v $(pwd)/hg38.fa:/pipeline/spliceai/hg38.fa -v $(pwd)/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai -v $(pwd)/../inputs_test:/pipeline/inputs_test -v $(pwd)/../more_testing:/pipeline/more_testing pipeline_snv /pipeline/inputs_test /pipeline/more_testing /pipeline/ref/miR_Family_Info_Human.fa 500
-# I ran this command to fix issues that docker has reading window frames
-# sed -i '' 's/\r$//' pipeline/predict_one_variant.sh
-#Building 4974.9s (21/21) FINISHED  
-# Building 3351.5s (34/34) FINISHED  12/8/2025
-# [+] Building 3290.5s (31/31) FINISHED 12/15/2025
+# docker run --rm \
+# -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/spliceai/hg38.fa" \
+# -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" \
+# -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/multiple_snv:/pipeline/multiple_snv \
+# pipeline_snv \
+# /pipeline/multiple_snv/ABCA2-9-137009585/ABCA2-9-137009585.vcf \
+# /pipeline/multiple_snv/ABCA2-9-137009585
 
-# ------
-#  > exporting to image:
-# ------
-# ERROR: failed to build: failed to solve: failed to extract layer sha256:715e2dc0313a664721e6024afee9d50a509ed7390ab0bcd8e214f06b0625bdcb: failed to Lchown "/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1184/fs/pipeline/SPOT-RNA/input_tfr_files/DRD2.fasta.tfrecords" for UID 0, GID 0: lchown /var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1184/fs/pipeline/SPOT-RNA/input_tfr_files/DRD2.fasta.tfrecords: no such file or directory
-
-
-# RNAddG_compute.pl in pita bin has vienna calls
+# don't forget that you have to mount these two files
 #-v $(pwd)/hg38.fa:/pipeline/spliceai/hg38.fa -v $(pwd)/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai
