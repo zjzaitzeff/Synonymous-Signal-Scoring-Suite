@@ -132,7 +132,7 @@ pip install spliceai
 ## Reference Genome
 The [hg38 reference genome](./reference/hg38.fa.gz) was downloaded on 25/06/20 [here](http://hgdownload.cse.ucsc.edu/goldenPath/hg38/bigZips/hg38.fa.gz) as suggested by the SpliceAI GitHub. We may switch it to a newer NCBI release at some point if needed.
 
-## Sei Cuttoff
+## Sei Cutoff
 We needed to select a cutoff score for Sei to know when to report that a variant caused a significant regulatory change.
 We decided on a cutoff diff score of 0.18, based on the following methods:
 In the Sei paper, they reported the scores of 854 deleterious variants from HGMD. The distribution of variant max diff scores was heavily right skewed, so we calculated Q1, median, and Q3 for those scores which were:
