@@ -117,8 +117,7 @@ RUN /opt/conda/bin/conda run -n vienna_env \
     torch torchvision pandas tqdm six \
     tensorflow tensorflow_hub \
     kipoiseq pyfaidx \
-    matplotlib seaborn joblib scikit-learn \
-    pkg_resources
+    matplotlib seaborn joblib scikit-learn 
 
 # -----------------------------
 # 8. Default entrypoint
@@ -147,3 +146,4 @@ CMD []
 
 # don't forget that you have to mount these two files
 #-v $(pwd)/hg38.fa:/pipeline/spliceai/hg38.fa -v $(pwd)/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai
+# docker run --rm -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/enformer/model/variables:/pipeline/enformer/model/variables" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/ref/GCF_000001405.40_genomic.gff:/pipeline/ref/GCF_000001405.40_genomic.gff" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna:/pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/spliceai/hg38.fa" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/more_testing:/pipeline/more_testing pipeline_snv /pipeline/more_testing/more_testing.vcf /pipeline/more_testing
