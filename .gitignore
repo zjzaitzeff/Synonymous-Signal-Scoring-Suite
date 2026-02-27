@@ -5,6 +5,22 @@ hg38.fa.fai
 /miRNA_test
 /pipeline/pita/lib/TEST
 
+# reference files
+pipeline/ref/GCF_000001405.40_cds_from_genomic.fna
+pipeline/ref/GCF_000001405.40_dataset_catalog.json
+pipeline/ref/GCF_000001405.40_genomic.gff
+pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna
+pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna.fai
+pipeline/ref/GCF_000001405.40_md5sum.txt
+pipeline/ref/GCF_000001405.40_rna.fna
+pipeline/ref/GCF_000001405.40_sequence_report.jsonl
+pipeline/ref/GCF_000001405.40.gz
+pipeline/ref/GCF_000001405.40.gz.tbi
+pipeline/ref/snake
+pipeline/ref/clinvar.vcf.gz
+pipeline/ref/clinvar.vcf.gz.tbi
+pipeline/enformer/model/variables/variables.data-00000-of-00001
+
 # hardware-specific ViennaRNA build files
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/config.log
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/config.h
@@ -52,3 +68,30 @@ pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/g2-0.70/libg2.a
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/src/RNAforester
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/b2ct
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/popt
+
+# super computer files
+/deepmind-research-master
+/enformer
+/gTAI
+/miRNA
+/mRNA
+/human_cds_from_genomic.fna
+/pipeline/TargetScan/3genes
+/pipeline/TargetScan/IRGM
+/pipeline/TargetScan/SOD1
+/pipeline/old
+/pipeline/outputs
+/pipeline/outputs_jag1
+/pipeline/outputs_other
+/pipeline/outputs_test
+/pipeline/backup
+/pipeline/inputs
+/pipeline/Vienna
+/pipeline/clinvar.vcf
+/tfbs
+/sei
+/splice
+/pipeline/enformer/old
+/pipeline/ref/validation_scripts
+/pipeline/ref/old
+pipeline/clinvar.vcf
