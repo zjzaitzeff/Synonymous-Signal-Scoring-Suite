@@ -3,14 +3,34 @@ FROM ubuntu:22.04
 # -----------------------------
 # 1. System dependencies
 # -----------------------------
+# RUN apt-get update && apt-get install -y \
+#     ca-certificates \
+#     wget bzip2 bash \
+#     build-essential gcc g++ make \
+#     zlib1g-dev libbz2-dev liblzma-dev \
+#     libglib2.0-0 libsm6 libxext6 libxrender1 \
+#     tabix bc \
+#     && update-ca-certificates \
+#     && rm -rf /var/lib/apt/lists/*
 RUN apt-get update && apt-get install -y \
+    build-essential \
+    libc6-dev \
+    gcc \
+    g++ \
+    make \
+    zlib1g-dev \
+    libbz2-dev \
+    liblzma-dev \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+    tabix \
+    bc \
     ca-certificates \
-    wget bzip2 bash \
-    build-essential gcc g++ make \
-    zlib1g-dev libbz2-dev liblzma-dev \
-    libglib2.0-0 libsm6 libxext6 libxrender1 \
-    tabix bc \
-    && update-ca-certificates \
+    wget \
+    bzip2 \
+    bash \
     && rm -rf /var/lib/apt/lists/*
 
 # -----------------------------
@@ -38,6 +58,18 @@ RUN conda tos accept --override-channels --channel https://repo.anaconda.com/pkg
 # -----------------------------
 # 3. Create conda environment
 # -----------------------------
+# RUN conda create -y -n vienna_env \
+#     -c conda-forge \
+#     -c bioconda \
+#     python=3.10 \
+#     "numpy<2" \
+#     setuptools \
+#     viennarna \
+#     miranda \
+#     pysam \
+#     gxx_linux-64 \
+#     gcc_linux-64 \
+#     && conda clean -afy
 RUN conda create -y -n vienna_env \
     -c conda-forge \
     -c bioconda \
@@ -47,8 +79,6 @@ RUN conda create -y -n vienna_env \
     viennarna \
     miranda \
     pysam \
-    gxx_linux-64 \
-    gcc_linux-64 \
     && conda clean -afy
 
 # -----------------------------
@@ -59,9 +89,9 @@ ENV CONDA_DEFAULT_ENV=vienna_env
 ENV PATH="/opt/conda/envs/vienna_env/bin:${PATH}"
 
 # Create symlinks so Perl find the "Conda" compiler name but uses system gcc
-RUN ln -s /usr/bin/gcc /usr/bin/x86_64-conda-linux-gnu-gcc && \
-    ln -s /usr/bin/g++ /usr/bin/x86_64-conda-linux-gnu-g++ && \
-    ln -s /usr/include/locale.h /usr/include/xlocale.h
+# RUN ln -s /usr/bin/gcc /usr/bin/x86_64-conda-linux-gnu-gcc && \
+#     ln -s /usr/bin/g++ /usr/bin/x86_64-conda-linux-gnu-g++ && \
+#     ln -s /usr/include/locale.h /usr/include/xlocale.h
 
 # -----------------------------
 # 5. Copy pipeline
@@ -75,12 +105,20 @@ COPY . /pipeline/
 
 # Build ViennaRNA 1.6
 WORKDIR /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6
+# RUN chmod +x configure && \
+#     # We export include paths so the compiler finds system headers (string.h, etc.)
+#     export C_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
+#     export CPLUS_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
+#     ./configure CFLAGS="-std=gnu89 -g -O2 -fPIC -fcommon" && \
+#     make
 RUN chmod +x configure && \
-    # We export include paths so the compiler finds system headers (string.h, etc.)
-    export C_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
-    export CPLUS_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
-    ./configure CFLAGS="-std=gnu89 -g -O2 -fPIC -fcommon" && \
-    make
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin ./configure \
+    --without-perl \
+    CFLAGS="-std=gnu89 -g -O2 -fPIC -fcommon" \
+    CXXFLAGS="-std=c++03 -g -O2 -fPIC -include cstdio -include cstring" && \
+    # The "Secret Sauce": Fix the specific man page that keeps failing
+    touch RNAforester/man/RNAforester.1 && \
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin make
 
 # Compile RNAddG4
 WORKDIR /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs
@@ -91,8 +129,7 @@ RUN export C_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
 
 # Compile RNAddG_compute
 WORKDIR /pipeline/pita/lib
-RUN export CPLUS_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
-    g++ -std=c++11 RNAddG_compute.cpp -o RNAddG_compute_CPP
+RUN g++ -std=c++11 RNAddG_compute.cpp -o RNAddG_compute_CPP
 
 # -----------------------------
 # 7. Fix line endings + permissions
@@ -109,6 +146,18 @@ RUN find /pipeline -type f -name "*.sh" -exec sed -i 's/\r$//' {} \; && \
 # -----------------------------
 # 7. Python dependencies (inside conda env)
 # -----------------------------
+# RUN /opt/conda/bin/conda run -n vienna_env \
+#     pip install --no-cache-dir --upgrade pip setuptools==69.5.1 && \
+#     /opt/conda/bin/conda run -n vienna_env \
+#     pip install --no-cache-dir \
+#     scipy spliceai docopt selene-sdk \
+#     torch torchvision pandas tqdm six \
+#     tensorflow tensorflow_hub \
+#     kipoiseq pyfaidx \
+#     matplotlib seaborn joblib scikit-learn 
+
+
+# Then install remaining python packages with pip
 RUN /opt/conda/bin/conda run -n vienna_env \
     pip install --no-cache-dir --upgrade pip setuptools==69.5.1 && \
     /opt/conda/bin/conda run -n vienna_env \
@@ -117,8 +166,7 @@ RUN /opt/conda/bin/conda run -n vienna_env \
     torch torchvision pandas tqdm six \
     tensorflow tensorflow_hub \
     kipoiseq pyfaidx \
-    matplotlib seaborn joblib scikit-learn 
-
+    matplotlib seaborn joblib scikit-learn
 # -----------------------------
 # 8. Default entrypoint
 # -----------------------------
@@ -139,10 +187,10 @@ CMD []
 # docker run --rm \
 # -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/spliceai/hg38.fa" \
 # -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" \
-# -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/multiple_snv:/pipeline/multiple_snv \
+# -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/more_testing:/pipeline/more_testing \
 # pipeline_snv \
-# /pipeline/multiple_snv/ABCA2-9-137009585/ABCA2-9-137009585.vcf \
-# /pipeline/multiple_snv/ABCA2-9-137009585
+# /pipeline/more_testing/more_testing.vcf \
+# /pipeline/more_testing
 
 # don't forget that you have to mount these two files
 #-v $(pwd)/hg38.fa:/pipeline/spliceai/hg38.fa -v $(pwd)/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai
