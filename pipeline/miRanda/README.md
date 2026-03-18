@@ -7,6 +7,7 @@ tar -xvzf miRanda-aug2010.tar.gz
 3. The code is old enough that it didn't compile correctly without some changes. I had to change [miranda.h](./miRanda-3.3a/src/miranda.h) and [miranda.c](./miRanda-3.3a/src/miranda.c). I copied all the variable definitions from miranda.c to miranda.h and then added "extern" before each of the variables defined at the top of miranda.h.
 4. I then ran 
 ```
+make clean
 ./configure
 ```
 5. I then ran 

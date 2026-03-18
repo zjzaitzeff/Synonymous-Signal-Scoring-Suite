@@ -27,6 +27,8 @@ pipeline/enformer/model/variables/variables.data-00000-of-00001
 pipeline/miRanda/miRanda-3.3a/config.guess
 pipeline/miRanda/miRanda-3.3a/config.log
 pipeline/miRanda/miRanda-3.3a/config.status
+pipeline/miRanda/miRanda-3.3a/src/*.o
+pipeline/miRanda/miRanda-3.3a/src/miranda
 
 # hardware-specific ViennaRNA build files
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/config.log
@@ -102,4 +104,3 @@ pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/popt
 /pipeline/ref/validation_scripts
 /pipeline/ref/old
 pipeline/clinvar.vcf
-
