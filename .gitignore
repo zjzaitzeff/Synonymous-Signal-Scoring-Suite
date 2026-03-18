@@ -1,11 +1,13 @@
 .DS_Store
-.vscode/*
-hg38.fa
-hg38.fa.fai
-/miRNA_test
-/pipeline/pita/lib/TEST
+.vscode/
+__pycache__/
+miRNA_test/
+pipeline/pita/lib/TEST/
+pipeline/syn_var_env/
 
 # reference files
+hg38.fa
+hg38.fa.fai
 pipeline/ref/GCF_000001405.40_cds_from_genomic.fna
 pipeline/ref/GCF_000001405.40_dataset_catalog.json
 pipeline/ref/GCF_000001405.40_genomic.gff
@@ -16,10 +18,15 @@ pipeline/ref/GCF_000001405.40_rna.fna
 pipeline/ref/GCF_000001405.40_sequence_report.jsonl
 pipeline/ref/GCF_000001405.40.gz
 pipeline/ref/GCF_000001405.40.gz.tbi
-pipeline/ref/snake
+pipeline/ref/snake/
 pipeline/ref/clinvar.vcf.gz
 pipeline/ref/clinvar.vcf.gz.tbi
 pipeline/enformer/model/variables/variables.data-00000-of-00001
+
+# hardware-specific miRanda build files
+pipeline/miRanda/miRanda-3.3a/config.guess
+pipeline/miRanda/miRanda-3.3a/config.log
+pipeline/miRanda/miRanda-3.3a/config.status
 
 # hardware-specific ViennaRNA build files
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/**/config.log
@@ -95,3 +102,4 @@ pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/popt
 /pipeline/ref/validation_scripts
 /pipeline/ref/old
 pipeline/clinvar.vcf
+
