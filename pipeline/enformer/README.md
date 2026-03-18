@@ -26,7 +26,7 @@ The [model](./model/) folder is the Enformer model, created using the following 
 # Download the Enformer model as model.tar.gz
 curl -L -o ./model.tar.gz https://www.kaggle.com/api/v1/models/deepmind/enformer/tensorFlow2/enformer/1/download
 # create model folder
-mkdir model
+mkdir -p model
 # unpack model 
 tar -xvzf model.tar.gz -C model/
 # delete the tar.gz
