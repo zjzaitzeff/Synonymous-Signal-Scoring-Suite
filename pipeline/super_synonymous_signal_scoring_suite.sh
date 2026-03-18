@@ -102,6 +102,6 @@ done
 
 # TODO make a master summary file at the end
 echo "writing master summary"
-python master_summary.py "$OUTPUTS_FOLDER" "$RESULTS_FOLDER/master_summary.tsv"
+python master_summary.py "$OUTPUTS_FOLDER" "$OUTPUTS_FOLDER/master_summary.tsv"
 
 echo -e "\nAll done!"
