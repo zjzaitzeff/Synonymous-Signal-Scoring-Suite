@@ -42,7 +42,7 @@
  * -------------------------------------------------------------------
  */
 
-// /* Adjustable Algorithm Parameters*/
+/* Adjustable Algorithm Parameters*/
 extern double scale;
 extern int strict;
 extern int debug;
