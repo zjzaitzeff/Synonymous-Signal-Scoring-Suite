@@ -24,7 +24,6 @@ pipeline/ref/clinvar.vcf.gz.tbi
 pipeline/enformer/model/variables/variables.data-00000-of-00001
 
 # hardware-specific miRanda build files
-pipeline/miRanda/miRanda-3.3a/config.guess
 pipeline/miRanda/miRanda-3.3a/config.log
 pipeline/miRanda/miRanda-3.3a/config.status
 pipeline/miRanda/miRanda-3.3a/src/*.o
