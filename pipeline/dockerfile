@@ -58,18 +58,7 @@ RUN conda tos accept --override-channels --channel https://repo.anaconda.com/pkg
 # -----------------------------
 # 3. Create conda environment
 # -----------------------------
-# RUN conda create -y -n vienna_env \
-#     -c conda-forge \
-#     -c bioconda \
-#     python=3.10 \
-#     "numpy<2" \
-#     setuptools \
-#     viennarna \
-#     miranda \
-#     pysam \
-#     gxx_linux-64 \
-#     gcc_linux-64 \
-#     && conda clean -afy
+
 RUN conda create -y -n vienna_env \
     -c conda-forge \
     -c bioconda \
@@ -188,9 +177,17 @@ CMD []
 # -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/spliceai/hg38.fa" \
 # -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" \
 # -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/more_testing:/pipeline/more_testing \
-# pipeline_snv \
+# pipeline_snv_2 \
 # /pipeline/more_testing/more_testing.vcf \
 # /pipeline/more_testing
+
+# docker run --rm \
+# -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/spliceai/hg38.fa" \
+# -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" \
+# -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/ten_syn_var:/pipeline/ten_syn_var \
+# pipeline_snv \
+# /pipeline/ten_syn_var/ten_syn_var.vcf \
+# /pipeline/ten_syn_var
 
 # don't forget that you have to mount these two files
 #-v $(pwd)/hg38.fa:/pipeline/spliceai/hg38.fa -v $(pwd)/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai
