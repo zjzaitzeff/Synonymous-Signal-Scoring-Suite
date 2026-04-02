@@ -16,8 +16,12 @@ make CFLAGS="-fcommon"
 ```
 
 The steps above resulted in the executable, [miranda](./miRanda-3.3a/src/miranda), which can be copied elsewhere!
+I copied the file to the directory of this README, renaming it miranda (instead of miRanda).
+```
+cp src/miranda ../miranda 
+```
 
-I copied the file to the directory of this README, renaming it miranda (instead of miRanda). You can see the help screen by running:
+You can see the help screen by running:
 ```
 ./miranda --help
 ```

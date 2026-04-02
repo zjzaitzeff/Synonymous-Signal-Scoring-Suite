@@ -130,7 +130,8 @@ def getSequences(intervals, gene, feat, ref, vcf, ploidy, phased, samples, ref_c
         for vrec in vrecs:
             # count variants within feature
             varsites += 1
-            variants_inserted.add((vcf_chrom, vrec.pos))
+            for alt in vrec.alts:
+                variants_inserted.add((vcf_chrom, vrec.pos, vrec.ref, alt))
             # get seq position of variant
             pos = vrec.pos - start - 1 + posadd
             if args.byvariant:
@@ -769,7 +770,8 @@ def main():
     if len(variants_not_inserted) > 0:
         with open(f"{outdir}/variants_not_inserted.txt", "w") as outvar:
             outvar.write("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n")
-            for chrom, pos in sorted(variants_not_inserted):
+            for variant_info in sorted(variants_not_inserted):
+                chrom, pos, var_not_inserted_ref, var_not_inserted_alt = variant_info
                 infos = vcf.fetch(chrom, pos - 1, pos)
                 for info in infos:
                     chrom = info.chrom
@@ -777,6 +779,9 @@ def main():
                     rs_id = info.id if info.id is not None else "."
                     ref = info.ref
                     alts = ",".join(info.alts) if info.alts is not None else "."
+                    if ref != var_not_inserted_ref or var_not_inserted_alt not in alts:
+                        # skip variants at this position if their ref and alt don't match the variant not inserted
+                        continue
                     qual = str(info.qual) if info.qual is not None else "."
                     filt = ";".join(info.filter.keys()) if info.filter.keys() else "PASS"
                     info_str = ";".join([f"{k}={v}" for k, v in info.info.items()]) if info.info else "."
