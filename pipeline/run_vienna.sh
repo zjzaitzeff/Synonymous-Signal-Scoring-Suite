@@ -4,6 +4,19 @@ RNAFOLD="$outdir/vienna_fold.fold"
 RNAPDIST="$outdir/vienna_pdist.txt"
 RNADISTANCE="$outdir/vienna_distance.txt"
 
+if ! command -v RNAfold &> /dev/null; then
+    RNAfold="Vienna/ViennaRNA-2.7.0/viennaRNA/bin/RNAfold"
+    RNApdist="Vienna/ViennaRNA-2.7.0/viennaRNA/bin/RNApdist"
+    RNAdistance="Vienna/ViennaRNA-2.7.0/viennaRNA/bin/RNAdistance"
+    echo "Vienna not in env using bin"
+
+else
+    RNAfold="RNAfold"
+    RNApdist="RNApdist"
+    RNAdistance="RNAdistance"
+    echo "Vienna in env"
+fi
+
 # TODO what does this do?
 add_suffix_before_ext () {
     local filename="$1"

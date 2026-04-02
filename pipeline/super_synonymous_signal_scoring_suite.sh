@@ -14,18 +14,52 @@
 # gene FASTA -> TFBS
 # mRNA FASTA -> miRNA, mRNA ss
 # CDS -> codon efficiency, ExtRamp
+#parse arguements and INPUTS
+show_help() {
+    echo "Options:"
+    echo "-i input file"
+    echo "-o output folder"
+    echo "-m Motif file"
+    echo "-n Truncate mRNA number"
+    echo "-c Clinvar VCF"
+    echo "-s SLURM (True or False)"
+    echo "-d DOCKER (True or False)"
+    echo "-t Time per variant"
+    echo "-h Usage"
+}
+# INPUTS
+MOTIF_FILE="ref/miR_Family_Info_Human.fa"
+truncate_mRNA_num=500
+CLINVAR_VCF=""
+SLURM=False
+DOCKER=False
+TIME_PER_VARIANT="00:30:00"
+while getopts "i:o:m:n:c:s:d:t:h" opt; do
+    case ${opt} in
+        i) INPUT_FILE=$OPTARG ;;
+        o) OUTPUTS_FOLDER=$OPTARG ;;
+        m) MOTIF_FILE=$OPTARG ;;
+        n) truncate_mRNA_num=$OPTARG ;;
+        c) CLINVAR_VCF=$OPTARG ;;
+        s) SLURM=$OPTARG ;;
+        d) DOCKER=$OPTARG ;;
+        t) TIME_PER_VARIANT=$OPTARG ;;
+        h|\?) show_help; exit 0 ;;
+    esac
+done
+
+if [[ -z "$INPUT_FILE" ]]; then
+    echo -e "\tA path to the <INPUT_FILE> is required.\nExiting."
+    exit 2
+fi
+if [[ -z "$OUTPUTS_FOLDER" ]]; then
+    echo -e "\tA path to the <OUTPUTS_FOLDER> is required.\nExiting."
+    exit 2
+fi
 
 # INPUTS
-INPUT_FILE=${1:-"inputs/syn_variants.vcf"}
-OUTPUTS_FOLDER=${2:-"outputs"}
 INPUTS_FOLDER="$OUTPUTS_FOLDER/inputs"
-RESULTS_FOLDER="$OUTPUTS_FOLDER/results"
-MOTIF_FILE=${3:-"ref/miR_Family_Info_Human.fa"}
-truncate_mRNA_num=${4:-500}
-CLINVAR_VCF=${5:-""}
-SLURM=${6:-False}
-TIME_PER_VARIANT=${7:-"00:30:00"}
-
+RESULTS_FOLDER="$OUTPUTS_FOLDER"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 
@@ -72,6 +106,9 @@ python vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "ref/GCF_000001405.40_GRCh38.
 #python prep_single_variant_vcfs.py ./inputs/syn_variants.vcf ./outputs/inputs
 python prep_single_variant_vcfs.py "$INPUT_FILE" "$INPUTS_FOLDER"
 
+# Initialize an empty list to track Job IDs
+ALL_JOB_IDS=()
+
 # loop through each directory in inputs
 for INPUT_DIR in $INPUTS_FOLDER/*; do
     if [[ -d "$INPUT_DIR" ]]; then
@@ -94,11 +131,29 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
             echo "bash predict_one_variant.sh \"$INPUT_DIR\" \"$OUTPUT_DIR\" \"$MOTIF_FILE\" \"$truncate_mRNA_num\" \"$CLINVAR_VCF\"" >> "$slurm_file_path"
             sbatch "$slurm_file_path"
             echo -e "\t$slurm_file_path"
+
+            #keep track of slurm jobs
+            JOB_ID=$(sbatch "$slurm_file_path" | awk '{print $4}')
+            ALL_JOB_IDS+=($JOB_ID)
         else
-            bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$CLINVAR_VCF"
+            CUDA_VISIBLE_DEVICES="" bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$CLINVAR_VCF"
         fi
     fi
 done
+
+#If using SLURM, wait for all captured Job IDs to finish
+if [ "$SLURM" = True ] && [ ${#ALL_JOB_IDS[@]} -gt 0 ]; then
+    echo "Waiting for ${#ALL_JOB_IDS[@]} variant jobs to complete..."
+    
+    # Convert array to comma-separated string for squeue
+    ID_LIST=$(IFS=,; echo "${ALL_JOB_IDS[*]}")
+    
+    # This loop checks the queue every 30 seconds
+    while squeue -j "$ID_LIST" -h | grep -q ' '; do
+        sleep 30
+    done
+    echo "All jobs finished."
+fi
 
 # TODO make a master summary file at the end
 echo "writing master summary"

@@ -118,8 +118,13 @@ echo "Output directory: $output"
 echo -e "\nStarting miRanda prediction"
 (
     start_miranda=$(date +%s)
-    miranda $miRNAFasta $mRNAFasta -out "${output}miRanda_output.txt" -sc 50 > "${output}miRanda.log" 2>&1
-    #./miranda/miranda
+    if ! command -v miranda &> /dev/null; then
+        echo "no docker"
+        miRanda/miranda $miRNAFasta $mRNAFasta -out "${output}miRanda_output.txt" -sc 50 > "${output}miRanda.log" 2>&1
+    else
+        echo "docker, using docker env"
+        miranda $miRNAFasta $mRNAFasta -out "${output}miRanda_output.txt" -sc 50 > "${output}miRanda.log" 2>&1
+    fi
 
     if [ $? -ne 0 ]; then
         echo "Error: miRanda prediction failed. See the log file: ${output}miRanda.log"
