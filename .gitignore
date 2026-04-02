@@ -107,3 +107,9 @@ pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/popt
 /pipeline/ref/validation_scripts
 /pipeline/ref/old
 pipeline/clinvar.vcf
+
+/pipeline/jag1_output/
+/pipeline/output_slurm/
+/pipeline/practice_slurm_jag1_output/
+/pipeline/slurm_jag1_test/
+/pipeline/ten_var_outputs/
