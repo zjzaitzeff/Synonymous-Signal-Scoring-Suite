@@ -199,7 +199,7 @@ def getAlleles(rec, ploidy, phased, samples, chrom_pos, addref, byvariant):
                     alleles[sample] = (rec.ref,)
     else:
         # if no samples, create an "ALT" sample with the first alt allele # TODO what about multiple alts?
-        if len(alleles) == 0 or byvariant:
+        if len(alleles) == 0 or byvariant: # TODO byvariant will never be true here
             alleles = {"ALT": (rec.alts[0],)}
     # collapse list into alleles that are segregating and are not missing
     segregating = list(set(sum([[x for x in alleles[i]] for i in alleles.keys()], [])))
@@ -336,7 +336,7 @@ def printFasta(seqs, header, out, variant=None):
     # print the rest of the sequences
     for sample in seqs.keys():
         if variant is not None:
-            if sample == variant:
+            if sample == variant[0:2]:
                 # print only the sample corresponding to the variant (used by args.byvariant)
                 out.write(f">ALT {header}\n{seqs[sample]}\n")
         else:
