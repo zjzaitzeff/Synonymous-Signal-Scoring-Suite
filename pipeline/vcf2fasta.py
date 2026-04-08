@@ -354,7 +354,7 @@ def processGeneNameGFF(lastfield):
     for i in lastfield.split(";"):
         if "=" in i:
             x = i.split("=")
-            last[re.sub('"| ', "", x[0])] = re.sub('"| ', "", x[1])
+            last[re.sub('"| ', "", x[0])] = re.sub('"|', "", x[1])
     return last
 
 
@@ -453,9 +453,8 @@ def ReadGFF(parser, vcf_chroms, vcf_chrom_format, args):
                             vcf_chroms = {helper.convert_chrom_format(c, vcf_chrom_format, intervals_chrom_format) for c in vcf_chroms}
                     if args.skip and chrom not in vcf_chroms:
                         continue
-                    if args.mane and feature in MANE_SELECT_FEATURES: # TODO
-                        # TODO if no lines have MANESelect tag, ignore this filter
-                        if "tag" not in last or "MANESelect" not in last["tag"]:
+                    if args.mane and feature in MANE_SELECT_FEATURES:
+                        if "tag" not in last or "MANE Select" not in last["tag"]:
                             continue
                     if last.get("Name"):
                         if last["Name"] not in gff:
@@ -585,6 +584,21 @@ def generate_header(intervals, region, feat, variants_inserted, varsites, vcf):
     return header
 
 
+def file_has_mane_select_tag(file_path):
+    import subprocess
+    tag_text = "MANE Select"
+    if file_path.endswith(".gz"):
+        result = subprocess.run(["zgrep", "-q", tag_text, file_path], capture_output=True, text=True)
+    else:
+        result = subprocess.run(["grep", "-q", tag_text, file_path], capture_output=True, text=True)
+    if result.returncode == 0:
+        return True
+    elif result.returncode == 1:
+        return False
+    else:
+        raise RuntimeError(f"grep failed for {file_path}: {result.stderr}")
+
+
 def main():
     # TODO skip reading GFF chromosomes not in VCF
     # TODO check that vcf is indexed before proceeding
@@ -645,6 +659,9 @@ def main():
         # TODO make sure bed files can skip scaffold/contig names if desired
         intervals = ReadBED(args.bed)
     else:
+        # remove the mane option if the mane select tag isn't found in the file
+        if args.mane and not file_has_mane_select_tag(args.gff):
+            args.mane = False
         # read GFF file
         print("Reading GFF file [", args.gff, "] ... ")
         # TODO make sure gff files can skip scaffold/contig names if desired
@@ -737,7 +754,7 @@ def main():
                     for var in variants_inserted:
                         header = generate_header(intervals, region, feat, {var}, 1, vcf)
                         seqData = processGeneNameGFF(header) if args.gff else processGeneNameGTF(header) # TODO make sure this works for bed files too
-                        is_MANE = "tag" in seqData and "MANESelect" in seqData["tag"]
+                        is_MANE = "tag" in seqData and "MANE Select" in seqData["tag"]
                         geneName = seqData["gene"] if "gene" in seqData else region
                         for featname in sequences.keys(): # TODO add the ability to put all sequence pairs in the same file
                             base_dir = f"{outdir}/{geneName}-{var[0]}-{var[1]}"
@@ -751,7 +768,7 @@ def main():
                 else:
                     header = generate_header(intervals, region, feat, variants_inserted, varsites, vcf)
                     seqData = processGeneNameGFF(header) if args.gff else processGeneNameGTF(header) # TODO make sure this works for bed files too
-                    is_MANE = "tag" in seqData and "MANESelect" in seqData["tag"]
+                    is_MANE = "tag" in seqData and "MANE Select" in seqData["tag"]
                     geneName = seqData["gene"] if "gene" in seqData else region
                     for featname in sequences.keys(): # TODO add the ability to put all sequence pairs in the same file
                         base_dir = f"{outdir}/{geneName}"
