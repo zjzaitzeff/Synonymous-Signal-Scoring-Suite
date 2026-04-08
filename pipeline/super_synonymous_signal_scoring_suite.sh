@@ -14,6 +14,7 @@
 # gene FASTA -> TFBS
 # mRNA FASTA -> miRNA, mRNA ss
 # CDS -> codon efficiency, ExtRamp
+
 #parse arguements and INPUTS
 show_help() {
     echo "Options:"
@@ -25,16 +26,26 @@ show_help() {
     echo "-s SLURM (True or False)"
     echo "-d DOCKER (True or False)"
     echo "-t Time per variant"
+    echo "-g gff file"
+    echo "-w Genome file"
+    echo "-e Relative codon efficiency file"
+    echo "-q the actual genome file?"
     echo "-h Usage"
 }
-# INPUTS
+
 MOTIF_FILE="ref/miR_Family_Info_Human.fa"
 truncate_mRNA_num=500
 CLINVAR_VCF=""
 SLURM=False
 DOCKER=False
 TIME_PER_VARIANT="00:30:00"
-while getopts "i:o:m:n:c:s:d:t:h" opt; do
+GFF="ref/GCF_000001405.40_genomic.gff"
+# TODO rename to REF_FASTA?
+# TODO decide how to handle two genomes (hg38.fa and GCF_000001405.40_GRCh38.p14_genomic.fna)
+GCF="spliceai/hg38.fa"
+EFF_FILE="ref/GRCh38_longest_isoforms-wij.csv"
+GENOME="ref/GCF_000001405.40_GRCh38.p14_genomic.fna"
+while getopts "i:o:m:n:c:s:d:t:g:w:e:q:h" opt; do
     case ${opt} in
         i) INPUT_FILE=$OPTARG ;;
         o) OUTPUTS_FOLDER=$OPTARG ;;
@@ -44,6 +55,10 @@ while getopts "i:o:m:n:c:s:d:t:h" opt; do
         s) SLURM=$OPTARG ;;
         d) DOCKER=$OPTARG ;;
         t) TIME_PER_VARIANT=$OPTARG ;;
+        g) GFF=$OPTARG ;;
+        w) GCF=$OPTARG ;;
+        e) EFF_FILE=$OPTARG ;;
+        q) GENOME=$OPTARG ;;
         h|\?) show_help; exit 0 ;;
     esac
 done
@@ -55,6 +70,9 @@ fi
 if [[ -z "$OUTPUTS_FOLDER" ]]; then
     echo -e "\tA path to the <OUTPUTS_FOLDER> is required.\nExiting."
     exit 2
+else
+    # remove trailing forward slash
+    OUTPUTS_FOLDER="${OUTPUTS_FOLDER%/}"
 fi
 
 # INPUTS
@@ -62,33 +80,27 @@ INPUTS_FOLDER="$OUTPUTS_FOLDER/inputs"
 RESULTS_FOLDER="$OUTPUTS_FOLDER"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+####################################################################################################
+# get the CDS and RNA file
 
-# getting the CDS and RNA file
+# get input file directory and name
+INPUT_FILE_NAME="${INPUT_FILE##*/}"
+INPUT_FILE_NAME="${INPUT_FILE_NAME%.vcf.gz}"
+INPUT_FILE_NAME="${INPUT_FILE_NAME%.vcf}"
+
+# remove samples from the input VCF
+NEW_INPUT_FILE="${INPUTS_FOLDER}/${INPUT_FILE_NAME}-samples-removed.vcf"
+bcftools view -G "$INPUT_FILE" -Ov -o "$NEW_INPUT_FILE"
+
+# bgzip and index the VCF
 BG_INPUT_FILE=""
-
-if [[ "$INPUT_FILE" == *.vcf ]]; then
-    echo "bgzipping VCF"
-    bgzip -c "$INPUT_FILE" > "${INPUT_FILE}.gz"
-    tabix -p vcf "${INPUT_FILE}.gz"
-    BG_INPUT_FILE="${INPUT_FILE}.gz"
-
-elif [[ "$INPUT_FILE" == *.vcf.gz ]]; then
-    if tabix -H "$INPUT_FILE" >/dev/null 2>&1; then
-        echo "VCF already bgzipped"
-        BG_INPUT_FILE="$INPUT_FILE"
-    else
-        echo "VCF is gzip but not bgzip — re-compressing"
-        gunzip -c "$INPUT_FILE" | bgzip -c > "${INPUT_FILE}.bgz"
-        tabix -p vcf "${INPUT_FILE}.bgz"
-        BG_INPUT_FILE="${INPUT_FILE}.bgz"
-    fi
-
-elif [[ "$INPUT_FILE" == *.vcf.bgz ]]; then
-    echo "VCF already bgzipped (.bgz)"
-    BG_INPUT_FILE="$INPUT_FILE"
-
+if [[ "$NEW_INPUT_FILE" == *.vcf ]]; then
+    bgzip -c "$NEW_INPUT_FILE" > "${NEW_INPUT_FILE}.gz"
+    tabix -p vcf "${NEW_INPUT_FILE}.gz"
+    BG_INPUT_FILE="${NEW_INPUT_FILE}.gz"
+    echo "Bgzipped and indexed VCF"
 else
-    echo "Unsupported VCF format: $INPUT_FILE" >&2
+    echo "Unsupported VCF format: $NEW_INPUT_FILE" >&2
     exit 1
 fi
 
@@ -97,14 +109,16 @@ if [[ -z "$BG_INPUT_FILE" ]]; then
     exit 1
 fi
 
-#VCF to Fasta
+# VCF to Fasta
 #python vcf2fasta.py --vcf "inputs/syn_variants.vcf.gz" --fasta "ref/GCF_000001405.40_GRCh38.p14_genomic.fna" --gff "ref/GCF_000001405.40_genomic.gff" --out "outputs/inputs" --feat "mRNA,CDS" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
-python vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "ref/GCF_000001405.40_GRCh38.p14_genomic.fna" --gff "ref/GCF_000001405.40_genomic.gff" --out "$INPUTS_FOLDER" --feat "mRNA,CDS" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
+echo "Running vcf2fasta.py"
+python vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "$GENOME" --gff "$GFF" --out "$INPUTS_FOLDER" --feat "mRNA,CDS" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
+####################################################################################################
 
 # TODO
 # copy single variant VCFs using this command, after changing the arguments
 #python prep_single_variant_vcfs.py ./inputs/syn_variants.vcf ./outputs/inputs
-python prep_single_variant_vcfs.py "$INPUT_FILE" "$INPUTS_FOLDER"
+python prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER"
 
 # Initialize an empty list to track Job IDs
 ALL_JOB_IDS=()
@@ -128,7 +142,7 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
             echo "#SBATCH -J \"predict-$dirname\"" >> "$slurm_file_path"
             echo "#SBATCH --output=$OUTPUT_DIR/slurm/slurm-%x.%j.out" >> "$slurm_file_path"
             echo "" >> "$slurm_file_path"
-            echo "bash predict_one_variant.sh \"$INPUT_DIR\" \"$OUTPUT_DIR\" \"$MOTIF_FILE\" \"$truncate_mRNA_num\" \"$CLINVAR_VCF\"" >> "$slurm_file_path"
+            echo "bash predict_one_variant.sh \"$INPUT_DIR\" \"$OUTPUT_DIR\" \"$MOTIF_FILE\" \"$truncate_mRNA_num\" \"$CLINVAR_VCF\" \$GCF\" \$EFF_FILE\"" >> "$slurm_file_path"
             sbatch "$slurm_file_path"
             echo -e "\t$slurm_file_path"
 
@@ -136,7 +150,7 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
             JOB_ID=$(sbatch "$slurm_file_path" | awk '{print $4}')
             ALL_JOB_IDS+=($JOB_ID)
         else
-            CUDA_VISIBLE_DEVICES="" bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$CLINVAR_VCF"
+            CUDA_VISIBLE_DEVICES="" bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$CLINVAR_VCF" "$GCF" "$EFF_FILE"
         fi
     fi
 done
@@ -157,6 +171,8 @@ fi
 
 # TODO make a master summary file at the end
 echo "writing master summary"
-python master_summary.py "$OUTPUTS_FOLDER" "$OUTPUTS_FOLDER/master_summary.tsv"
+python master_summary.py "$OUTPUTS_FOLDER" "$RESULTS_FOLDER/master_summary.tsv"
 
 echo -e "\nAll done!"
+
+#bash super_synonymous_signal_scoring_suite.sh -i inputs/ten_syn_var.vcf -o ten_var_outputs
