@@ -14,7 +14,7 @@ def get_chrom_format(chrom):
         return "chr"
     elif re.match(r"^[0-9XYM]+$", chrom):
         return "single_letter"
-    elif chrom in NCBI_TO_SINGLE_LETTER:
+    elif chrom.startswith("NC"):
         return "ncbi"
     else:
         return "unknown"
