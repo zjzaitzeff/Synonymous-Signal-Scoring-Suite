@@ -34,7 +34,16 @@ echo "Running pipeline for: $INPUT_DIR"
 
 dirname=${INPUT_DIR##*/}
 single_var_vcf_file="${INPUT_DIR}/${dirname}.vcf"
-mRNA_seq_file=$(find "$INPUT_DIR" -maxdepth 1 -type f -name "mRNA-*.fa" ! -name "*trunc*")
+# get mRNA files that start with mRNA OR transcript
+shopt -s nullglob
+mRNA_candidates=("$INPUT_DIR"/mRNA-*.fa "$INPUT_DIR"/transcript-*.fa)
+for candidate in "${mRNA_candidates[@]}"; do
+    if [[ -f "$candidate" && "$candidate" != *trunc* ]]; then
+        mRNA_seq_file="$candidate"
+        break
+    fi
+done
+shopt -u nullglob
 CDS_seq_file=$(find "$INPUT_DIR" -maxdepth 1 -type f -name "CDS-*.fa")
 
 mRNA_file_found=False
@@ -47,7 +56,7 @@ if [[ -n "$CDS_seq_file" ]]; then
 fi
 
 if [[ "$mRNA_file_found" == "True" ]]; then
-    # truncate mRNA to the 1000 bases surrounding the variant
+    # truncate mRNA to 500 bases surrounding the variant
     # TODO make this part optional
     echo "Truncating mRNA to $truncate_mRNA_num bases surrounding the variant"
     python truncate_mRNA.py "$mRNA_seq_file" "$truncate_mRNA_num" "$OUTPUT_DIR"
