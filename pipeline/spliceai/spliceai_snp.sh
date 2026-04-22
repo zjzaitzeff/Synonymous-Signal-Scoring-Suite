@@ -23,4 +23,22 @@ else
     exit 1
 fi
 
-"$SPLICE" -I "$input" -O "$output" -R "$GENOME" -A "$ANNOTATION"
+printf 'Running:'
+printf ' %q' "$SPLICE" -I "$input" -O "$output" -R "$GENOME" -A "$ANNOTATION"
+printf '\n\n'
+
+tmp_log=$(mktemp)
+"$SPLICE" -I "$input" -O "$output" -R "$GENOME" -A "$ANNOTATION" >"$tmp_log" 2>&1
+status=$?
+cat "$tmp_log"
+
+if [[ $status -eq 0 ]] && grep -qE 'ERROR:|Traceback|Exception|\[E::' "$tmp_log"; then
+    status=1
+fi
+
+if [[ $status -eq 0 ]] && [[ ! -s "$output" ]]; then
+    status=1
+fi
+
+rm -f "$tmp_log"
+exit $status
