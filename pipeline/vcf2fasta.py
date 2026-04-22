@@ -372,6 +372,44 @@ def processGeneNameGTF(lastfield):
     return last
 
 
+def get_annotation_format(file):
+    """
+    Detect whether an annotation file is GFF/GFF3 or GTF based on its suffix.
+    """
+    ext = file.split(".")[-1].lower()
+    if ext in {"gff", "gff3"}:
+        return "gff"
+    if ext == "gtf":
+        return "gtf"
+    return None
+
+
+def parse_annotation_attributes(lastfield, annotation_format):
+    """
+    Parse the attributes column for either GFF or GTF.
+    """
+    if annotation_format == "gff":
+        return processGeneNameGFF(lastfield)
+    if annotation_format == "gtf":
+        return processGeneNameGTF(lastfield)
+    return collections.defaultdict()
+
+
+def get_annotation_record_key(attributes, annotation_format):
+    """
+    Return the grouping key used for storing annotation records.
+    """
+    if annotation_format == "gff":
+        for key in ("Name", "Parent", "ID"):
+            if attributes.get(key):
+                return attributes[key]
+    elif annotation_format == "gtf":
+        for key in ("transcript_id", "gene_id"):
+            if attributes.get(key):
+                return attributes[key]
+    return None
+
+
 def ReadBED(file):
     """
     returns a dictionary of with 0-based genomic intervals
@@ -411,12 +449,8 @@ def ReadGFF(parser, vcf_chroms, vcf_chrom_format, args):
     """
     intervals_chrom_format = ""
     file = args.gff
-    # find out if GTF or GFF
-    if file.split(".")[-1].lower() == "gff" or file.split(".")[-1].lower() == "gff3":
-        format = "gff"
-    elif file.split(".")[-1].lower() == "gtf":
-        format = "gtf"
-    else:
+    annotation_format = get_annotation_format(file)
+    if annotation_format is None:
         print("Cannot figure out GFF/GTF format. File should end with .gff or .gtf")
         sys.exit(parser.print_help())
     # start counting time
@@ -427,84 +461,52 @@ def ReadGFF(parser, vcf_chroms, vcf_chrom_format, args):
     line_counter = 0
     chrom = ""
     with open(file, "r") as f:
-        if format == "gff":
-            for line in f:
-                line_counter = update_progress(line_counter, num_lines, t1)
-                if args.skip and chrom and chrom not in vcf_chroms: # TODO fix this
-                    # skip chromosomes not in VCF
-                    while line.startswith(chrom):
-                        line = f.readline()
-                        line_counter = update_progress(line_counter, num_lines, t1)
-                if line[0] != "#":
-                    fields = line.rstrip().split("\t")
-                    last = processGeneNameGFF(fields[8])
-                    feature = fields[2]
-                    if feature not in args.feat:
-                        continue
-                    chrom = fields[0]
-                    if args.skipscaffoldcontigs:
-                        # skip scaffold and contig sequences
-                        if chrom.startswith("NT_") or chrom.startswith("NW_"):
-                            continue
-                    if intervals_chrom_format == "":
-                        intervals_chrom_format = helper.get_chrom_format(chrom)
-                        # convert all vcf_chroms to intervals format if necessary
-                        if args.skip and intervals_chrom_format != vcf_chrom_format:
-                            vcf_chroms = {helper.convert_chrom_format(c, vcf_chrom_format, intervals_chrom_format) for c in vcf_chroms}
-                    if args.skip and chrom not in vcf_chroms:
-                        continue
-                    if args.mane and feature in MANE_SELECT_FEATURES:
-                        if "tag" not in last or "MANE Select" not in last["tag"]:
-                            continue
-                    if last.get("Name"):
-                        if last["Name"] not in gff:
-                            gff[last["Name"]] = {}
-                        if feature not in gff[last["Name"]]:
-                            gff[last["Name"]][feature] = []
-                        gff[last["Name"]][feature].append(fields)
-                    elif last.get("Parent"):
-                        if last["Parent"] not in gff:
-                            gff[last["Parent"]] = {}
-                        if feature not in gff[last["Parent"]]:
-                            gff[last["Parent"]][feature] = []
-                        gff[last["Parent"]][feature].append(fields)
-                    elif last.get("ID"):
-                        if last["ID"] not in gff:
-                            gff[last["ID"]] = {}
-                        if feature not in gff[last["ID"]]:
-                            gff[last["ID"]][feature] = []
-                        gff[last["ID"]][feature].append(fields)
-                if line_counter % 1000 == 0 or line_counter == num_lines:
-                    progress = make_progress_bar(line_counter, num_lines, t1, 70)
-                    print("\r", progress[0] % progress[1:], end="", flush=True)
-        elif format == "gtf":
-            for line in f:
-                line_counter += 1
-                if line[0] != "#":
-                    fields = line.rstrip().split("\t")
-                    last = processGeneNameGTF(fields[8])
-                    feature = fields[2]
-                    if feature not in args.feat:
-                        continue
-                    # TODO add mane select filtering for gtf
-                    if args.skipscaffoldcontigs:
-                        chrom = fields[0] # TODO make sure this is the right field
-                        if chrom.startswith("NT_") or chrom.startswith("NW_"):
-                            continue
-                    if last.get("transcript_id"):
-                        if last["transcript_id"] not in gff:
-                            gff[last["transcript_id"]] = {}
-                        if feature not in gff[last["transcript_id"]]:
-                            gff[last["transcript_id"]][feature] = []
-                        gff[last["transcript_id"]][feature].append(fields)
-                    elif last.get("gene_id"):
-                        if last["gene_id"] not in gff:
-                            gff[last["gene_id"]] = {}
-                        if feature not in gff[last["gene_id"]]:
-                            gff[last["gene_id"]][feature] = []
-                        gff[last["gene_id"]][feature].append(fields)
+        for line in f:
+            line_counter = update_progress(line_counter, num_lines, t1)
+            if args.skip and chrom and chrom not in vcf_chroms: # TODO fix this
+                # skip chromosomes not in VCF
+                while line.startswith(chrom):
+                    line = f.readline()
+                    if not line:
+                        break
+                    line_counter = update_progress(line_counter, num_lines, t1)
+            if not line or line[0] == "#":
+                continue
+
+            fields = line.rstrip().split("\t")
+            feature = fields[2]
+            if feature not in args.feat:
+                continue
+
+            chrom = fields[0]
+            if args.skipscaffoldcontigs and (chrom.startswith("NT_") or chrom.startswith("NW_")):
+                continue
+
+            if intervals_chrom_format == "":
+                intervals_chrom_format = helper.get_chrom_format(chrom)
+                # convert all vcf_chroms to intervals format if necessary
+                if args.skip and intervals_chrom_format != vcf_chrom_format:
+                    vcf_chroms = {helper.convert_chrom_format(c, vcf_chrom_format, intervals_chrom_format) for c in vcf_chroms}
+
+            if args.skip and chrom not in vcf_chroms:
+                continue
+
+            attributes = parse_annotation_attributes(fields[8], annotation_format)
+            if args.mane and feature in MANE_SELECT_FEATURES:
+                if "tag" not in attributes or "MANE Select" not in attributes["tag"]:
+                    continue
+
+            record_key = get_annotation_record_key(attributes, annotation_format)
+            if record_key is None:
+                continue
+
+            if record_key not in gff:
+                gff[record_key] = {}
+            if feature not in gff[record_key]:
+                gff[record_key][feature] = []
+            gff[record_key][feature].append(fields)
     print("")  # for new line after progress bar
-    return gff, intervals_chrom_format
+    return gff, intervals_chrom_format, annotation_format
 
 
 def filterFeatureInGFF(gff, feat):
@@ -584,6 +586,14 @@ def generate_header(intervals, region, feat, variants_inserted, varsites, vcf):
     return header
 
 
+def parse_header_attributes(header, annotation_format):
+    """
+    Parse an annotation header using the same format-specific logic used
+    when reading the source annotation file.
+    """
+    return parse_annotation_attributes(header, annotation_format)
+
+
 def file_has_mane_select_tag(file_path):
     import subprocess
     tag_text = "MANE Select"
@@ -643,6 +653,7 @@ def main():
     vcf = pysam.VariantFile(args.vcf)
     vcf_chrom_format = helper.get_chrom_format(list(vcf.header.contigs)[0])
     print("done")
+    annotation_format = None
     if args.byvariant:
         samples = []
     else:
@@ -663,9 +674,9 @@ def main():
         if args.mane and not file_has_mane_select_tag(args.gff):
             args.mane = False
         # read GFF file
-        print("Reading GFF file [", args.gff, "] ... ")
+        print("Reading GFF/GTF file [", args.gff, "] ... ")
         # TODO make sure gff files can skip scaffold/contig names if desired
-        intervals, intervals_chrom_format = ReadGFF(parser, vcf_chroms, vcf_chrom_format, args)
+        intervals, intervals_chrom_format, annotation_format = ReadGFF(parser, vcf_chroms, vcf_chrom_format, args)
     print("done")
     # get the intervals chromosome format
     # intervals_chrom_format = helper.get_chrom_format(list(intervals.values())[0][0][0])
@@ -753,7 +764,7 @@ def main():
                 if args.byvariant: # TODO remove duplicate code
                     for var in variants_inserted:
                         header = generate_header(intervals, region, feat, {var}, 1, vcf)
-                        seqData = processGeneNameGFF(header) if args.gff else processGeneNameGTF(header) # TODO make sure this works for bed files too
+                        seqData = parse_header_attributes(header, annotation_format) # TODO make sure this works for bed files too
                         is_MANE = "tag" in seqData and "MANE Select" in seqData["tag"]
                         geneName = seqData["gene"] if "gene" in seqData else region
                         for featname in sequences.keys(): # TODO add the ability to put all sequence pairs in the same file
@@ -767,7 +778,7 @@ def main():
                                 printFasta(sequences[featname], header, out, var)
                 else:
                     header = generate_header(intervals, region, feat, variants_inserted, varsites, vcf)
-                    seqData = processGeneNameGFF(header) if args.gff else processGeneNameGTF(header) # TODO make sure this works for bed files too
+                    seqData = parse_header_attributes(header, annotation_format) # TODO make sure this works for bed files too
                     is_MANE = "tag" in seqData and "MANE Select" in seqData["tag"]
                     geneName = seqData["gene"] if "gene" in seqData else region
                     for featname in sequences.keys(): # TODO add the ability to put all sequence pairs in the same file
