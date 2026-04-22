@@ -29,26 +29,36 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 mkdir -p $OUTPUT_DIR
 
-#inputfile creates the three kinds of files we want
 echo ""
 echo "Running pipeline for: $INPUT_DIR"
-dirname=${INPUT_DIR##*/}
 
+dirname=${INPUT_DIR##*/}
 single_var_vcf_file="${INPUT_DIR}/${dirname}.vcf"
 mRNA_seq_file=$(find "$INPUT_DIR" -maxdepth 1 -type f -name "mRNA-*.fa" ! -name "*trunc*")
 CDS_seq_file=$(find "$INPUT_DIR" -maxdepth 1 -type f -name "CDS-*.fa")
 
-# truncate mRNA to the 1000 bases surrounding the variant
-# TODO make this part optional
-echo "Truncating mRNA to $truncate_mRNA_num bases surrounding the variant"
-python truncate_mRNA.py "$mRNA_seq_file" "$truncate_mRNA_num" "$OUTPUT_DIR"
-# get the name of the truncated mRNA file
-mRNA_seq_file_name=$(basename "$mRNA_seq_file" .fa)
-mRNA_seq_file="$OUTPUT_DIR/${mRNA_seq_file_name}_trunc${truncate_mRNA_num}.fa"
-# check if the file exists
-if [ ! -f "$mRNA_seq_file" ]; then
-    echo "Error: truncated mRNA file not found: $mRNA_seq_file"
-    exit 1
+mRNA_file_found=False
+if [[ -n "$mRNA_seq_file" ]]; then
+    mRNA_file_found=True
+fi
+cds_file_found=False
+if [[ -n "$CDS_seq_file" ]]; then
+    cds_file_found=True
+fi
+
+if [[ "$mRNA_file_found" == "True" ]]; then
+    # truncate mRNA to the 1000 bases surrounding the variant
+    # TODO make this part optional
+    echo "Truncating mRNA to $truncate_mRNA_num bases surrounding the variant"
+    python truncate_mRNA.py "$mRNA_seq_file" "$truncate_mRNA_num" "$OUTPUT_DIR"
+    # get the name of the truncated mRNA file
+    mRNA_seq_file_name=$(basename "$mRNA_seq_file" .fa)
+    mRNA_seq_file="$OUTPUT_DIR/${mRNA_seq_file_name}_trunc${truncate_mRNA_num}.fa"
+    # check if the file exists
+    if [ ! -f "$mRNA_seq_file" ]; then
+        echo "Error: truncated mRNA file not found: $mRNA_seq_file"
+        exit 1
+    fi
 fi
 
 echo -e "\nsingle variant vcf file path: '$single_var_vcf_file'"
@@ -58,9 +68,9 @@ echo "Script dir: '$SCRIPT_DIR'"
 
 # copy the single variant VCF to the output directory
 cp "$single_var_vcf_file" "$OUTPUT_DIR/"
+single_var_vcf_file="$OUTPUT_DIR/$(basename "$single_var_vcf_file")"
 
 # single_var_vcf_file scripts
-# TODO test
 echo -e "\nStarting splice site prediction with SpliceAI"
 (
     start_spliceai=$(date +%s)
@@ -79,9 +89,8 @@ echo -e "\nStarting splice site prediction with SpliceAI"
 ) &
 
 # Enformer (TFBS)
-# TODO test
 if [[ "$USE_ENFORMER" =~ ^[Tt]rue$ ]]; then
-    echo -e "\nStarting TFBS prediction with Enformer"
+    echo -e "Starting TFBS prediction with Enformer"
     (
         start_tfbs=$(date +%s)
         tfbs_log="${OUTPUT_DIR}/log_TFBS.log"
@@ -95,76 +104,86 @@ if [[ "$USE_ENFORMER" =~ ^[Tt]rue$ ]]; then
         fi
     ) &
 else
-    echo -e "\nSkipping Enformer TFBS prediction (USE_ENFORMER=False)"
+    echo -e "Skipping Enformer TFBS prediction (USE_ENFORMER=False)"
 fi
 
 # mRNA_seq_file
-# miRNA
-# TODO test
-echo -e "\nStarting miRNA prediction with miRanda, PITA, and TargetScan"
-(
-    start_mirna=$(date +%s)
-    # TODO make the convertMRNAFASTATargetScan.py and convertMiRNAFASTATargetScan.py scripts the same file
-    mirna_log="${OUTPUT_DIR}/log_miRNA.log"
-    bash run_miRNA_prediction.sh "$MOTIF_FILE" "$mRNA_seq_file" "$OUTPUT_DIR" > "$mirna_log" 2>&1
-    if [ $? -ne 0 ]; then
-        echo "Error: miRNA prediction failed. See the log file: $mirna_log" | tee -a "$mirna_log"
-        exit 1
-    else
-        end_mirna=$(date +%s)
-        echo "miRNA prediction finished in $((end_mirna - start_mirna)) seconds" | tee -a "$mirna_log"
-    fi
-) &
+if [[ "$mRNA_file_found" == "True" ]]; then
+    # miRNA
+    echo -e "Starting miRNA prediction with miRanda, PITA, and TargetScan"
+    (
+        start_mirna=$(date +%s)
+        # TODO make the convertMRNAFASTATargetScan.py and convertMiRNAFASTATargetScan.py scripts the same file
+        mirna_log="${OUTPUT_DIR}/log_miRNA.log"
+        bash run_miRNA_prediction.sh "$MOTIF_FILE" "$mRNA_seq_file" "$OUTPUT_DIR" > "$mirna_log" 2>&1
+        if [ $? -ne 0 ]; then
+            echo "Error: miRNA prediction failed. See the log file: $mirna_log" | tee -a "$mirna_log"
+            exit 1
+        else
+            end_mirna=$(date +%s)
+            echo "miRNA prediction finished in $((end_mirna - start_mirna)) seconds" | tee -a "$mirna_log"
+        fi
+    ) &
 
-# mRNA secondary structure with vienna
-echo -e "\nStarting mRNA secondary structure prediction with ViennaRNA"
-(
-    start_mrna_structure=$(date +%s)
-    mrna_structure_log="${OUTPUT_DIR}/log_mrna_structure.log"
-    bash run_vienna.sh "$mRNA_seq_file" "$OUTPUT_DIR" > "$mrna_structure_log" 2>&1
-    if [ $? -ne 0 ]; then
-        echo "Error: mRNA secondary structure prediction failed. See the log file: $mrna_structure_log"  | tee -a "$mrna_structure_log"
-        exit 1
-    else
-        end_mrna_structure=$(date +%s)
-        echo "mRNA secondary structure prediction finished in $((end_mrna_structure - start_mrna_structure)) seconds"  | tee -a "$mrna_structure_log"
-    fi
-) &
+    # mRNA secondary structure with vienna
+    echo -e "Starting mRNA secondary structure prediction with ViennaRNA"
+    (
+        start_mrna_structure=$(date +%s)
+        mrna_structure_log="${OUTPUT_DIR}/log_mrna_structure.log"
+        bash run_vienna.sh "$mRNA_seq_file" "$OUTPUT_DIR" > "$mrna_structure_log" 2>&1
+        if [ $? -ne 0 ]; then
+            echo "Error: mRNA secondary structure prediction failed. See the log file: $mrna_structure_log"  | tee -a "$mrna_structure_log"
+            exit 1
+        else
+            end_mrna_structure=$(date +%s)
+            echo "mRNA secondary structure prediction finished in $((end_mrna_structure - start_mrna_structure)) seconds"  | tee -a "$mrna_structure_log"
+        fi
+    ) &
+else
+    echo "Skipping miRNA and mRNA secondary structure tests since no mRNA file was generated by vcf2fasta.py"
+fi
+
 
 # CDS_seq_file
-# codon_efficiency
-# TODO test
-echo -e "\nStarting codon efficiency predictions"
-(
-    start_codon_efficiency=$(date +%s)
-    codon_efficiency_log="${OUTPUT_DIR}/log_codon_efficiency.log"
-    echo "Predicting codon efficiency" > "$codon_efficiency_log" 2>&1
-    # check if the CDS file exists
-    if [ ! -f "$CDS_seq_file" ]; then
-        echo "No CDS file found. Skipping." | tee -a "$codon_efficiency_log"
-        exit 1
-    fi
+if [[ "$cds_file_found" == "True" ]]; then
+    # codon_efficiency
+    echo -e "Starting codon efficiency predictions"
+    (
+        start_codon_efficiency=$(date +%s)
+        codon_efficiency_log="${OUTPUT_DIR}/log_codon_efficiency.log"
+        echo "Predicting codon efficiency" > "$codon_efficiency_log" 2>&1
+        # check if the CDS file exists
+        if [ ! -f "$CDS_seq_file" ]; then
+            echo "No CDS file found. Skipping." | tee -a "$codon_efficiency_log"
+            exit 1
+        fi
 
-    python find_codon_efficiency.py "$CDS_seq_file" "$OUTPUT_DIR" "$EFF_FILE" >> "$codon_efficiency_log" 2>&1
-    if [ $? -ne 0 ]; then
-        echo "Error: Codon efficiency prediction failed. See the log file: $codon_efficiency_log" | tee -a "$codon_efficiency_log"
-    fi
+        python find_codon_efficiency.py "$CDS_seq_file" "$OUTPUT_DIR" "$EFF_FILE" >> "$codon_efficiency_log" 2>&1
+        if [ $? -ne 0 ]; then
+            echo "Error: Codon efficiency prediction failed. See the log file: $codon_efficiency_log" | tee -a "$codon_efficiency_log"
+        fi
 
-    echo "" >> "$codon_efficiency_log" 2>&1
-    python ExtRamp.py -v -i "$CDS_seq_file" -o "$OUTPUT_DIR/PLX_extramp.fasta" -a "$EFF_FILE" >> "$codon_efficiency_log" 2>&1
-    if [ $? -ne 0 ]; then
-        echo "Error: ExtRamp prediction failed. See the log file: $codon_efficiency_log" | tee -a "$codon_efficiency_log"
-        exit 1
-    else
-        end_codon_efficiency=$(date +%s)
-        echo "Codon efficiency prediction finished in $((end_codon_efficiency - start_codon_efficiency)) seconds" | tee -a "$codon_efficiency_log"
-    fi
-) &
+        echo "" >> "$codon_efficiency_log" 2>&1
+        python ExtRamp.py -v -i "$CDS_seq_file" -o "$OUTPUT_DIR/PLX_extramp.fasta" -a "$EFF_FILE" >> "$codon_efficiency_log" 2>&1
+        if [ $? -ne 0 ]; then
+            echo "Error: ExtRamp prediction failed. See the log file: $codon_efficiency_log" | tee -a "$codon_efficiency_log"
+            exit 1
+        else
+            end_codon_efficiency=$(date +%s)
+            echo "Codon efficiency prediction finished in $((end_codon_efficiency - start_codon_efficiency)) seconds" | tee -a "$codon_efficiency_log"
+        fi
+    ) &
+else
+    echo "Skipping codon efficiency test since no CDS file was generated by vcf2fasta.py"
+fi
+echo ""
 
 # wait for all background processes to finish
 wait
+echo ""
 
 # summary
+echo "Writing results summary for '$OUTPUT_DIR'..."
 python write_summary.py "$OUTPUT_DIR" "$CLINVAR_VCF"
 
 exit 0
