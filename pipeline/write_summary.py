@@ -131,6 +131,9 @@ def summarize_spliceai(file_path):
         for line in inf:
             if line.startswith('#'):
                 continue
+    # if no variants are in the spliceai file
+    if line == "":
+        return "NA", "NA"
     items = line.strip().split('\t')
     info_field = items[7]
     info_items = info_field.split(';')
