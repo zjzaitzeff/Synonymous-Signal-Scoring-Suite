@@ -1,15 +1,25 @@
 #!/bin/bash
+#supposedly the code below fixes spliceai
+source syn_var_env/bin/activate
+export CUDA_VISIBLE_DEVICES=""
 #bash predict_one_variant.sh /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/inputs_test /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/outputs_test ref/miR_Family_Info_Human.fa 500
+
 #dir of variant
-INPUT_DIR=$1
+INPUT_DIR="${1%/}"
 #dir where you want it go
-OUTPUT_DIR=$2
-#ref/miR_Family_Info_Human.fa
+OUTPUT_DIR="${2%/}"
+# ref/miR_Family_Info_Human.fa
 MOTIF_FILE=$3
-#500
+# 500
 truncate_mRNA_num=$4
-#can leave blank
-CLINVAR_VCF=$5
+# GCF file
+GCF=$5
+# Efficiency File
+EFF_FILE=$6
+# Enfomer
+USE_ENFORMER=$7
+# can leave blank
+CLINVAR_VCF=$8
 
 # remove trailing slashes if they exist
 INPUT_DIR="${INPUT_DIR%/}"
@@ -20,6 +30,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p $OUTPUT_DIR
 
 #inputfile creates the three kinds of files we want
+echo ""
 echo "Running pipeline for: $INPUT_DIR"
 dirname=${INPUT_DIR##*/}
 
@@ -29,7 +40,6 @@ CDS_seq_file=$(find "$INPUT_DIR" -maxdepth 1 -type f -name "CDS-*.fa")
 
 # truncate mRNA to the 1000 bases surrounding the variant
 # TODO make this part optional
-echo ""
 echo "Truncating mRNA to $truncate_mRNA_num bases surrounding the variant"
 python truncate_mRNA.py "$mRNA_seq_file" "$truncate_mRNA_num" "$OUTPUT_DIR"
 # get the name of the truncated mRNA file
@@ -56,7 +66,7 @@ echo -e "\nStarting splice site prediction with SpliceAI"
     start_spliceai=$(date +%s)
     spliceai_log="${OUTPUT_DIR}/log_SpliceAI.log"
     #cd $SCRIPT_DIR/spliceai
-    bash spliceai/spliceai_snp.sh "$single_var_vcf_file" "$OUTPUT_DIR/PLX_spliceai_output.vcf" > "$spliceai_log" 2>&1
+    bash spliceai/spliceai_snp.sh "$single_var_vcf_file" "$OUTPUT_DIR/PLX_spliceai_output.vcf" "$GCF" > "$spliceai_log" 2>&1
     #cd "$SCRIPT_DIR"
     if [ $? -ne 0 ]; then
         echo "Error: SpliceAI prediction failed. See the log file: $spliceai_log" | tee -a "$spliceai_log"
@@ -70,19 +80,23 @@ echo -e "\nStarting splice site prediction with SpliceAI"
 
 # Enformer (TFBS)
 # TODO test
-echo -e "\nStarting TFBS prediction with Enformer"
-(
-    start_tfbs=$(date +%s)
-    tfbs_log="${OUTPUT_DIR}/log_TFBS.log"
-    python enformer/enformer_predict.py "$single_var_vcf_file" "$OUTPUT_DIR/PLX_enformer.tsv" >> "$tfbs_log" 2>&1
-    if [ $? -ne 0 ]; then
-        echo "Error: TFBS prediction failed. See the log file: $tfbs_log" | tee -a "$tfbs_log"
-        exit 1
-    else
-        end_tfbs=$(date +%s)
-        echo "TFBS prediction finished in $((end_tfbs - start_tfbs)) seconds" | tee -a "$tfbs_log"
-    fi
-) &
+if [[ "$USE_ENFORMER" =~ ^[Tt]rue$ ]]; then
+    echo -e "\nStarting TFBS prediction with Enformer"
+    (
+        start_tfbs=$(date +%s)
+        tfbs_log="${OUTPUT_DIR}/log_TFBS.log"
+        python enformer/enformer_predict.py "$single_var_vcf_file" "$OUTPUT_DIR/PLX_enformer.tsv" > "$tfbs_log" 2>&1
+        if [ $? -ne 0 ]; then
+            echo "Error: TFBS prediction failed. See the log file: $tfbs_log" | tee -a "$tfbs_log"
+            exit 1
+        else
+            end_tfbs=$(date +%s)
+            echo "TFBS prediction finished in $((end_tfbs - start_tfbs)) seconds" | tee -a "$tfbs_log"
+        fi
+    ) &
+else
+    echo -e "\nSkipping Enformer TFBS prediction (USE_ENFORMER=False)"
+fi
 
 # mRNA_seq_file
 # miRNA
@@ -107,7 +121,7 @@ echo -e "\nStarting mRNA secondary structure prediction with ViennaRNA"
 (
     start_mrna_structure=$(date +%s)
     mrna_structure_log="${OUTPUT_DIR}/log_mrna_structure.log"
-    bash run_vienna.sh "$mRNA_seq_file" "$OUTPUT_DIR" >> "$mrna_structure_log" 2>&1
+    bash run_vienna.sh "$mRNA_seq_file" "$OUTPUT_DIR" > "$mrna_structure_log" 2>&1
     if [ $? -ne 0 ]; then
         echo "Error: mRNA secondary structure prediction failed. See the log file: $mrna_structure_log"  | tee -a "$mrna_structure_log"
         exit 1
@@ -122,7 +136,6 @@ echo -e "\nStarting mRNA secondary structure prediction with ViennaRNA"
 # TODO test
 echo -e "\nStarting codon efficiency predictions"
 (
-    codon_efficiency_file="ref/GRCh38_longest_isoforms-wij.csv"
     start_codon_efficiency=$(date +%s)
     codon_efficiency_log="${OUTPUT_DIR}/log_codon_efficiency.log"
     echo "Predicting codon efficiency" > "$codon_efficiency_log" 2>&1
@@ -132,13 +145,13 @@ echo -e "\nStarting codon efficiency predictions"
         exit 1
     fi
 
-    python find_codon_efficiency.py "$CDS_seq_file" "$OUTPUT_DIR" "$codon_efficiency_file" >> "$codon_efficiency_log" 2>&1
+    python find_codon_efficiency.py "$CDS_seq_file" "$OUTPUT_DIR" "$EFF_FILE" >> "$codon_efficiency_log" 2>&1
     if [ $? -ne 0 ]; then
         echo "Error: Codon efficiency prediction failed. See the log file: $codon_efficiency_log" | tee -a "$codon_efficiency_log"
     fi
 
     echo "" >> "$codon_efficiency_log" 2>&1
-    python ExtRamp.py -v -i "$CDS_seq_file" -o "$OUTPUT_DIR/PLX_extramp.fasta" -a "$codon_efficiency_file" >> "$codon_efficiency_log" 2>&1
+    python ExtRamp.py -v -i "$CDS_seq_file" -o "$OUTPUT_DIR/PLX_extramp.fasta" -a "$EFF_FILE" >> "$codon_efficiency_log" 2>&1
     if [ $? -ne 0 ]; then
         echo "Error: ExtRamp prediction failed. See the log file: $codon_efficiency_log" | tee -a "$codon_efficiency_log"
         exit 1
