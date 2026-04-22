@@ -26,10 +26,10 @@ show_help() {
     echo "-s SLURM (True or False)"
     echo "-d DOCKER (True or False)"
     echo "-t Time per variant"
-    echo "-g gff file"
-    echo "-w Genome file"
+    echo "-g GFF/GTF file"
+    echo "-w Reference FASTA file"
     echo "-e Relative codon efficiency file"
-    echo "-q the actual genome file?"
+    echo "-x Disable enformer (Non-human test)"
     echo "-h Usage"
 }
 
@@ -39,13 +39,11 @@ CLINVAR_VCF=""
 SLURM=False
 DOCKER=False
 TIME_PER_VARIANT="00:30:00"
-GFF="ref/GCF_000001405.40_genomic.gff"
-# TODO rename to REF_FASTA?
-# TODO decide how to handle two genomes (hg38.fa and GCF_000001405.40_GRCh38.p14_genomic.fna)
-GCF="spliceai/hg38.fa"
+GFF="ref/hg38.ncbiRefSeq.gtf"
+REF_FASTA="ref/hg38.fa"
 EFF_FILE="ref/GRCh38_longest_isoforms-wij.csv"
-GENOME="ref/GCF_000001405.40_GRCh38.p14_genomic.fna"
-while getopts "i:o:m:n:c:s:d:t:g:w:e:q:h" opt; do
+USE_ENFORMER=True
+while getopts "i:o:m:n:c:s:d:t:g:w:e:q:h:x" opt; do
     case ${opt} in
         i) INPUT_FILE=$OPTARG ;;
         o) OUTPUTS_FOLDER=$OPTARG ;;
@@ -56,9 +54,9 @@ while getopts "i:o:m:n:c:s:d:t:g:w:e:q:h" opt; do
         d) DOCKER=$OPTARG ;;
         t) TIME_PER_VARIANT=$OPTARG ;;
         g) GFF=$OPTARG ;;
-        w) GCF=$OPTARG ;;
+        w) REF_FASTA=$OPTARG ;;
         e) EFF_FILE=$OPTARG ;;
-        q) GENOME=$OPTARG ;;
+        x) USE_ENFORMER=$OPTARG ;;
         h|\?) show_help; exit 0 ;;
     esac
 done
@@ -78,6 +76,7 @@ fi
 # INPUTS
 INPUTS_FOLDER="$OUTPUTS_FOLDER/inputs"
 RESULTS_FOLDER="$OUTPUTS_FOLDER"
+mkdir -p "$INPUTS_FOLDER"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 ####################################################################################################
@@ -111,8 +110,10 @@ fi
 
 # VCF to Fasta
 #python vcf2fasta.py --vcf "inputs/syn_variants.vcf.gz" --fasta "ref/GCF_000001405.40_GRCh38.p14_genomic.fna" --gff "ref/GCF_000001405.40_genomic.gff" --out "outputs/inputs" --feat "mRNA,CDS" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
+echo ""
 echo "Running vcf2fasta.py"
-python vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "$GENOME" --gff "$GFF" --out "$INPUTS_FOLDER" --feat "mRNA,CDS" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
+python vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "$REF_FASTA" --gff "$GFF" --out "$INPUTS_FOLDER" --feat "mRNA,CDS,transcript" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
+echo ""
 ####################################################################################################
 
 # TODO
@@ -129,10 +130,10 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
         dirname=${INPUT_DIR##*/}
         OUTPUT_DIR="$OUTPUTS_FOLDER/$dirname"
         mkdir -p $OUTPUT_DIR
-        mkdir -p $OUTPUT_DIR/slurm
         
         # if slurm
         if [ "$SLURM" = True ]; then
+            mkdir -p $OUTPUT_DIR/slurm
             slurm_file_path="$OUTPUT_DIR/slurm_predict_one_variant.sh"
             echo "#!/bin/bash" > "$slurm_file_path"
             echo "#SBATCH --time=$TIME_PER_VARIANT" >> "$slurm_file_path"
@@ -142,7 +143,7 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
             echo "#SBATCH -J \"predict-$dirname\"" >> "$slurm_file_path"
             echo "#SBATCH --output=$OUTPUT_DIR/slurm/slurm-%x.%j.out" >> "$slurm_file_path"
             echo "" >> "$slurm_file_path"
-            echo "bash predict_one_variant.sh \"$INPUT_DIR\" \"$OUTPUT_DIR\" \"$MOTIF_FILE\" \"$truncate_mRNA_num\" \"$CLINVAR_VCF\" \$GCF\" \$EFF_FILE\"" >> "$slurm_file_path"
+            echo "bash predict_one_variant.sh \"$INPUT_DIR\" \"$OUTPUT_DIR\" \"$MOTIF_FILE\" \"$truncate_mRNA_num\" \"$REF_FASTA\" \"$EFF_FILE\" \"USE_ENFORMER\" \"$CLINVAR_VCF\"" >> "$slurm_file_path"
             sbatch "$slurm_file_path"
             echo -e "\t$slurm_file_path"
 
@@ -150,7 +151,11 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
             JOB_ID=$(sbatch "$slurm_file_path" | awk '{print $4}')
             ALL_JOB_IDS+=($JOB_ID)
         else
-            CUDA_VISIBLE_DEVICES="" bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$CLINVAR_VCF" "$GCF" "$EFF_FILE"
+            echo "predicting variant"
+            printf 'Running:'
+            printf ' %q' bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$REF_FASTA" "$EFF_FILE" "$USE_ENFORMER" "$CLINVAR_VCF"
+            printf '\n'
+            bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$REF_FASTA" "$EFF_FILE" "$USE_ENFORMER" "$CLINVAR_VCF"
         fi
     fi
 done
@@ -176,3 +181,6 @@ python master_summary.py "$OUTPUTS_FOLDER" "$RESULTS_FOLDER/master_summary.tsv"
 echo -e "\nAll done!"
 
 #bash super_synonymous_signal_scoring_suite.sh -i inputs/ten_syn_var.vcf -o ten_var_outputs
+# bash super_synonymous_signal_scoring_suite.sh -i snake_data/Extracted_SNPs_for_Matt.recode.vcf -g ref/snake/genomic.gff -w ref/snake/GCF_009769535.1_rThaEle1.pri_genomic.fna -q ref/snake/GCF_009769535.1_rThaEle1.pri_genomic.fna -o ../snake/output/ -m ref/snake/miR_Family_Info_Ophiophagus_hannah.fa
+
+#bash predict_one_variant.sh /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/snake/output/inputs/NDUFB6-NC_045543.1-60321940 snake_variant_output ref/snake/miR_Family_Info_Ophiophagus_hannah.fa 500 ref/snake/genomic.gff /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/snake_data/snake_codon_eff.csv
