@@ -65,6 +65,8 @@ RUN conda create -y -n vienna_env \
     python=3.10 \
     "numpy<2" \
     setuptools \
+    bcftools \
+    htslib \
     viennarna \
     miranda \
     pysam \
