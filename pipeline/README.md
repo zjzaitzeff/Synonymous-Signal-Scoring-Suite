@@ -53,10 +53,19 @@
 	1. SpliceAI needs to run on sequences when the species is not human
 	2. Sei needs species-specific reference genome
 	3. What do we do about the miRNA motif file?
-
+10. Revisit pickling error for Enformer model parameters (see Codex description under the heading "Enformer Model Pickling Warning")
 
 
 # NOTES FOR THE PROGRAMMERS TO BE MOVED TO THE PAPER
+
+# Conda Environment
+Run the following commands to create and set up a conda environment with all necessary programs and Python packages:
+```
+# mamba can be substituted for conda in the next command, mamba is just faster
+mamba env create -f environment.yml
+conda activate synonymous-effects
+```
+
 
 # GWAS Catalog Synonymous Variants Test
 ## Get VCF
@@ -141,3 +150,19 @@ Q1	median	Q3
 0.183151209	0.385322691	0.879895552
 
 We decided on a cutoff score of 0.18, which is quartile 1 of Sei's dataset of 854 deleterious variants they reported on in their paper. This means that in our tool, we report "yes" if a variant's max diff score greater than or equal to 0.18 and "no" if the variant's score is less than 0.18.
+
+# Enformer Model Pickling Warning
+The following is a summary about a warning Enformer gives us in each of its runs that might affect results. We may need to re-pickle the model weights under our version of scikit-learn to ensure result accuracy.
+```
+Trying to unpickle estimator ... from version 0.23.2 when using version 1.8.0
+
+The pickle is loaded here: enformer.py (line 47). Your environment pins scikit-learn==1.8.0 in environment.yml (line 18), but the Enformer transform pickle was created with sklearn 0.23.2.
+
+Options:
+
+Best reproducibility: run this Enformer step in an older compatible environment with scikit-learn==0.23.2. That may require an older Python, since your current env uses Python 3.12.
+Best long-term fix: convert the transform once into a stable format. Since the code only uses the first pipeline step, transform_pipeline.steps[0][1], you could extract the RobustScaler parameters and save them as .npz/JSON, then apply the transform directly. That avoids fragile sklearn pickle compatibility.
+Middle-ground fix: load the pickle in a compatible old sklearn env, save just the scaler in a modern format or re-pickle it under your current sklearn, then update the code to load that.
+Quick cosmetic fix: suppress InconsistentVersionWarning in enformer_predict.py or enformer.py. I would only do this after validating that PLX_enformer.tsv is unchanged or acceptably close across old/new environments.
+My recommendation: ignore or lightly suppress the TensorFlow noise, but treat the sklearn warning as a reproducibility issue. The cleanest pipeline fix is to replace the old sklearn pickle dependency with explicit saved scaler parameters.
+```
