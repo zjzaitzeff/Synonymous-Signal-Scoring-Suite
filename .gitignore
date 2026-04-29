@@ -18,7 +18,7 @@ pipeline/ref/GCF_000001405.40_rna.fna
 pipeline/ref/GCF_000001405.40_sequence_report.jsonl
 pipeline/ref/GCF_000001405.40.gz
 pipeline/ref/GCF_000001405.40.gz.tbi
-/sandbox/pipeline/ref/hg38.ncbiRefSeq.gtf
+pipeline/ref/hg38.ncbiRefSeq.gtf
 pipeline/ref/snake/
 pipeline/ref/clinvar.vcf.gz
 pipeline/ref/clinvar.vcf.gz.tbi
@@ -109,8 +109,14 @@ pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/popt
 /pipeline/ref/old
 pipeline/clinvar.vcf
 
+# test outputs
 /pipeline/jag1_output/
 /pipeline/output_slurm/
 /pipeline/practice_slurm_jag1_output/
 /pipeline/slurm_jag1_test/
 /pipeline/ten_var_outputs/
+/pipeline/one_var_output/
+/pipeline/snake_variant_output/
+/more_testing/
+/more_testing2/
+/snake/
