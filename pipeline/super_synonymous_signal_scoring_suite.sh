@@ -9,11 +9,17 @@
 #SBATCH --mail-type=END
 #SBATCH --mail-type=FAIL
 
-
 # VCF -> SpliceAI
 # gene FASTA -> TFBS
 # mRNA FASTA -> miRNA, mRNA ss
 # CDS -> codon efficiency, ExtRamp
+
+# Usage Examples:
+# Human:
+# bash super_synonymous_signal_scoring_suite.sh -i inputs/one_syn_var.vcf -o one_var_output -s True
+# bash super_synonymous_signal_scoring_suite.sh -i inputs/ten_syn_var.vcf -o ten_var_outputs
+# Snake:
+# bash predict_one_variant.sh ../snake/output/inputs/NDUFB6-NC_045543.1-60321940/ snake_variant_output/ ref/snake/snake_motif_file.txt 500 snake_data/GCF_009769535.1_rThaEle1.pri_genomic.fna snake_data/genomic.gff snake_data/snake_codon_eff.csv False
 
 #parse arguements and INPUTS
 show_help() {
@@ -114,12 +120,8 @@ echo ""
 echo "Running vcf2fasta.py"
 python vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "$REF_FASTA" --gff "$GFF" --out "$INPUTS_FOLDER" --feat "mRNA,CDS,transcript" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
 echo ""
-####################################################################################################
-
-# TODO
-# copy single variant VCFs using this command, after changing the arguments
-#python prep_single_variant_vcfs.py ./inputs/syn_variants.vcf ./outputs/inputs
 python prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER"
+####################################################################################################\
 
 # Initialize an empty list to track Job IDs
 ALL_JOB_IDS=()
@@ -130,6 +132,20 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
         dirname=${INPUT_DIR##*/}
         OUTPUT_DIR="$OUTPUTS_FOLDER/$dirname"
         mkdir -p $OUTPUT_DIR
+
+        # generate the command as an array to be used elsewhere
+        predict_one_variant_cmd=(
+            bash predict_one_variant.sh
+            "$INPUT_DIR"
+            "$OUTPUT_DIR"
+            "$MOTIF_FILE"
+            "$truncate_mRNA_num"
+            "$REF_FASTA"
+            "$GFF"
+            "$EFF_FILE"
+            "$USE_ENFORMER"
+            "$CLINVAR_VCF"
+        )
         
         # if slurm
         if [ "$SLURM" = True ]; then
@@ -143,7 +159,8 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
             echo "#SBATCH -J \"predict-$dirname\"" >> "$slurm_file_path"
             echo "#SBATCH --output=$OUTPUT_DIR/slurm/slurm-%x.%j.out" >> "$slurm_file_path"
             echo "" >> "$slurm_file_path"
-            echo "bash predict_one_variant.sh \"$INPUT_DIR\" \"$OUTPUT_DIR\" \"$MOTIF_FILE\" \"$truncate_mRNA_num\" \"$REF_FASTA\" \"$GFF\" \"$EFF_FILE\" \"USE_ENFORMER\" \"$CLINVAR_VCF\"" >> "$slurm_file_path"
+            printf '%q ' "${predict_one_variant_cmd[@]}" >> "$slurm_file_path"
+            printf '\n' >> "$slurm_file_path"
 
             echo -e "\t$slurm_file_path"
 
@@ -153,9 +170,9 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
         else
             echo "predicting variant"
             printf 'Running:'
-            printf ' %q' bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$REF_FASTA" "$GFF" "$EFF_FILE" "$USE_ENFORMER" "$CLINVAR_VCF"
+            printf ' %q' "${predict_one_variant_cmd[@]}"
             printf '\n'
-            bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$REF_FASTA" "$GFF" "$EFF_FILE" "$USE_ENFORMER" "$CLINVAR_VCF"
+            "${predict_one_variant_cmd[@]}"
         fi
     fi
 done
@@ -178,6 +195,3 @@ echo "writing master summary"
 python master_summary.py "$OUTPUTS_FOLDER" "$RESULTS_FOLDER/master_summary.tsv"
 
 echo -e "\nAll done!"
-
-#bash super_synonymous_signal_scoring_suite.sh -i inputs/ten_syn_var.vcf -o ten_var_outputs
-#bash predict_one_variant.sh ../snake/output/inputs/NDUFB6-NC_045543.1-60321940/ snake_variant_output/ ref/snake/snake_motif_file.txt 500 snake_data/GCF_009769535.1_rThaEle1.pri_genomic.fna snake_data/genomic.gff snake_data/snake_codon_eff.csv False
