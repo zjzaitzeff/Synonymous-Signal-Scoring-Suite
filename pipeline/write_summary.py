@@ -147,14 +147,18 @@ def summarize_spliceai(file_path):
             max_score = max(acceptor_gain, acceptor_loss, donor_gain, donor_loss)
             # get which score is the max
             max_score_type = ""
-            if max_score == acceptor_gain:
+            if max_score == 0:
+                max_score_type = "No conclusion"
+            elif max_score == acceptor_gain:
                 max_score_type = "acceptor_gain"
             elif max_score == acceptor_loss:
                 max_score_type = "acceptor_loss"
             elif max_score == donor_gain:
                 max_score_type = "donor_gain"
             elif max_score == donor_loss:
-                max_score_type = "donor_loss"          
+                max_score_type = "donor_loss"
+            else:
+                max_score_type = "No conclusion"
     return max_score, max_score_type
 
 def summarize_vienna(file_path):
