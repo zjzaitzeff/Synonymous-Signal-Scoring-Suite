@@ -1,12 +1,12 @@
 import sys
 
-FASTA_FILE_EXTENSIONS = ["fa", "fasta", "fna", "FASTA"]
+FASTA_FILE_EXTENSIONS = ["fa", "fasta", "fna"]
 
 def convertTargetScanToFASTA(inPath, outPath):
     with open(inPath) as inf, open(outPath, "w") as outf:
         for line in inf:
             # determine if there is a header line
-            if line.startswith("miR\tfamily"):
+            if line.startswith("miR family"):
                 continue
             fullSequence = line.strip().split("\t")[4]
             outf.write(f">{line.replace('\t', '|')}")
@@ -28,9 +28,9 @@ if __name__ == "__main__":
     # get the file extension for the input file
     fileExtension = inPath.split(".")[-1]
 
-    if fileExtension == "txt":
+    if fileExtension.lower() == "txt":
         convertTargetScanToFASTA(inPath, outPath)
-    elif fileExtension in FASTA_FILE_EXTENSIONS:
+    elif fileExtension.lower() in FASTA_FILE_EXTENSIONS:
         convertFASTAToTargetScan(inPath, outPath)
     else:
         print(f"Error: file extension {fileExtension} not supported.")
