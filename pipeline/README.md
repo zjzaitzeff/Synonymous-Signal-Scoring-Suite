@@ -54,7 +54,7 @@
 	2. Sei needs species-specific reference genome
 	3. What do we do about the miRNA motif file?
 10. Revisit pickling error for Enformer model parameters (see Codex description under the heading "Enformer Model Pickling Warning")
-
+11. PITA- instead of summary saying PITA may have failed, check manually, do a better job checking automatically
 
 # NOTES FOR THE PROGRAMMERS TO BE MOVED TO THE PAPER
 
