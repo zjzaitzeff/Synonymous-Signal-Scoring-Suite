@@ -144,7 +144,7 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
             echo "#SBATCH --output=$OUTPUT_DIR/slurm/slurm-%x.%j.out" >> "$slurm_file_path"
             echo "" >> "$slurm_file_path"
             echo "bash predict_one_variant.sh \"$INPUT_DIR\" \"$OUTPUT_DIR\" \"$MOTIF_FILE\" \"$truncate_mRNA_num\" \"$REF_FASTA\" \"$GFF\" \"$EFF_FILE\" \"USE_ENFORMER\" \"$CLINVAR_VCF\"" >> "$slurm_file_path"
-            sbatch "$slurm_file_path"
+
             echo -e "\t$slurm_file_path"
 
             #keep track of slurm jobs
@@ -174,7 +174,6 @@ if [ "$SLURM" = True ] && [ ${#ALL_JOB_IDS[@]} -gt 0 ]; then
     echo "All jobs finished."
 fi
 
-# TODO make a master summary file at the end
 echo "writing master summary"
 python master_summary.py "$OUTPUTS_FOLDER" "$RESULTS_FOLDER/master_summary.tsv"
 
