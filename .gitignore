@@ -109,7 +109,7 @@ pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/popt
 /pipeline/ref/old
 pipeline/clinvar.vcf
 
-# test outputs
+# test output folders
 /pipeline/jag1_output/
 /pipeline/output_slurm/
 /pipeline/practice_slurm_jag1_output/
@@ -120,3 +120,6 @@ pipeline/clinvar.vcf
 /more_testing/
 /more_testing2/
 /snake/
+
+# TODO files to revist
+/pipeline/requirements-old.txt

@@ -1,8 +1,5 @@
 input=$1
 outdir=$2
-RNAFOLD_OUTPUT="$outdir/vienna_fold.fold"
-RNAPDIST_OUTPUT="$outdir/vienna_pdist.txt"
-RNADISTANCE_OUTPUT="$outdir/vienna_distance.txt"
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 vienna_bin=""
@@ -22,10 +19,17 @@ RNAfold="$vienna_bin/RNAfold"
 RNApdist="$vienna_bin/RNApdist"
 RNAdistance="$vienna_bin/RNAdistance"
 
-if [ -z "$input" ] || [ -z "$RNAFOLD_OUTPUT" ] || [ -z "$RNAPDIST_OUTPUT" ] || [ -z "$RNADISTANCE_OUTPUT" ]; then
+if [ -z "$input" ] || [ -z "$outdir" ]; then
     echo "Error: One or more input files are missing."
     exit 1
 fi
+
+mkdir -p "$outdir"
+input=$(realpath "$input")
+outdir=$(cd "$outdir" && pwd)
+RNAFOLD_OUTPUT="$outdir/vienna_fold.fold"
+RNAPDIST_OUTPUT="$outdir/vienna_pdist.txt"
+RNADISTANCE_OUTPUT="$outdir/vienna_distance.txt"
 
 # create empty files for expected outputs
 for output in "$RNAFOLD_OUTPUT" "$RNAPDIST_OUTPUT" "$RNADISTANCE_OUTPUT"; do
@@ -34,7 +38,10 @@ for output in "$RNAFOLD_OUTPUT" "$RNAPDIST_OUTPUT" "$RNADISTANCE_OUTPUT"; do
         : > "$output"
     fi
 done
-"$RNAfold" -p --MEA -i "$input" > "$RNAFOLD_OUTPUT"
+(
+    cd "$outdir" || exit 1
+    "$RNAfold" -p --MEA -i "$input"
+) > "$RNAFOLD_OUTPUT"
 
 # if RNAFOLD_OUTPUT is empty
 if [ ! -s "$RNAFOLD_OUTPUT" ]; then
@@ -42,8 +49,14 @@ if [ ! -s "$RNAFOLD_OUTPUT" ]; then
     exit 1
 fi
 
-"$RNApdist" < "$input" > "$RNAPDIST_OUTPUT"
-"$RNAdistance" < "$RNAFOLD_OUTPUT" > "$RNADISTANCE_OUTPUT"
+(
+    cd "$outdir" || exit 1
+    "$RNApdist" < "$input"
+) > "$RNAPDIST_OUTPUT"
+(
+    cd "$outdir" || exit 1
+    "$RNAdistance" < "$RNAFOLD_OUTPUT"
+) > "$RNADISTANCE_OUTPUT"
 
 echo "Summarizing ViennaRNA results..."
-python vienna_summary.py $outdir
+python "$script_dir/vienna_summary.py" "$outdir"
