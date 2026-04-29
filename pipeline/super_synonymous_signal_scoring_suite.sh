@@ -143,7 +143,7 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
             echo "#SBATCH -J \"predict-$dirname\"" >> "$slurm_file_path"
             echo "#SBATCH --output=$OUTPUT_DIR/slurm/slurm-%x.%j.out" >> "$slurm_file_path"
             echo "" >> "$slurm_file_path"
-            echo "bash predict_one_variant.sh \"$INPUT_DIR\" \"$OUTPUT_DIR\" \"$MOTIF_FILE\" \"$truncate_mRNA_num\" \"$REF_FASTA\" \"$EFF_FILE\" \"USE_ENFORMER\" \"$CLINVAR_VCF\"" >> "$slurm_file_path"
+            echo "bash predict_one_variant.sh \"$INPUT_DIR\" \"$OUTPUT_DIR\" \"$MOTIF_FILE\" \"$truncate_mRNA_num\" \"$REF_FASTA\" \"$GFF\" \"$EFF_FILE\" \"USE_ENFORMER\" \"$CLINVAR_VCF\"" >> "$slurm_file_path"
             sbatch "$slurm_file_path"
             echo -e "\t$slurm_file_path"
 
@@ -153,9 +153,9 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
         else
             echo "predicting variant"
             printf 'Running:'
-            printf ' %q' bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$REF_FASTA" "$EFF_FILE" "$USE_ENFORMER" "$CLINVAR_VCF"
+            printf ' %q' bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$REF_FASTA" "$GFF" "$EFF_FILE" "$USE_ENFORMER" "$CLINVAR_VCF"
             printf '\n'
-            bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$REF_FASTA" "$EFF_FILE" "$USE_ENFORMER" "$CLINVAR_VCF"
+            bash predict_one_variant.sh "$INPUT_DIR" "$OUTPUT_DIR" "$MOTIF_FILE" "$truncate_mRNA_num" "$REF_FASTA" "$GFF" "$EFF_FILE" "$USE_ENFORMER" "$CLINVAR_VCF"
         fi
     fi
 done
@@ -181,6 +181,4 @@ python master_summary.py "$OUTPUTS_FOLDER" "$RESULTS_FOLDER/master_summary.tsv"
 echo -e "\nAll done!"
 
 #bash super_synonymous_signal_scoring_suite.sh -i inputs/ten_syn_var.vcf -o ten_var_outputs
-# bash super_synonymous_signal_scoring_suite.sh -i snake_data/Extracted_SNPs_for_Matt.recode.vcf -g ref/snake/genomic.gff -w ref/snake/GCF_009769535.1_rThaEle1.pri_genomic.fna -q ref/snake/GCF_009769535.1_rThaEle1.pri_genomic.fna -o ../snake/output/ -m ref/snake/miR_Family_Info_Ophiophagus_hannah.fa
-
-#bash predict_one_variant.sh /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/snake/output/inputs/NDUFB6-NC_045543.1-60321940 snake_variant_output ref/snake/miR_Family_Info_Ophiophagus_hannah.fa 500 ref/snake/genomic.gff /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/snake_data/snake_codon_eff.csv
+#bash predict_one_variant.sh ../snake/output/inputs/NDUFB6-NC_045543.1-60321940/ snake_variant_output/ ref/snake/snake_motif_file.txt 500 snake_data/GCF_009769535.1_rThaEle1.pri_genomic.fna snake_data/genomic.gff snake_data/snake_codon_eff.csv False

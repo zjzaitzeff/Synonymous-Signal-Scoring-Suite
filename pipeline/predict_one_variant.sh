@@ -12,14 +12,16 @@ OUTPUT_DIR="${2%/}"
 MOTIF_FILE=$3
 # 500
 truncate_mRNA_num=$4
-# GCF file
-GCF=$5
+# REF_FASTA file
+REF_FASTA=$5
+# GFF/GTF file
+GFF=$6
 # Efficiency File
-EFF_FILE=$6
+EFF_FILE=$7
 # Enfomer
-USE_ENFORMER=$7
+USE_ENFORMER=$8
 # can leave blank
-CLINVAR_VCF=$8
+CLINVAR_VCF=$9
 
 # remove trailing slashes if they exist
 INPUT_DIR="${INPUT_DIR%/}"
@@ -84,9 +86,12 @@ echo -e "\nStarting splice site prediction with SpliceAI"
 (
     start_spliceai=$(date +%s)
     spliceai_log="${OUTPUT_DIR}/log_SpliceAI.log"
-    #cd $SCRIPT_DIR/spliceai
-    bash spliceai/spliceai_snp.sh "$single_var_vcf_file" "$OUTPUT_DIR/PLX_spliceai_output.vcf" "$GCF" > "$spliceai_log" 2>&1
-    #cd "$SCRIPT_DIR"
+    spliceai_gff="$GFF"
+    if [ "$spliceai_gff" = "ref/hg38.ncbiRefSeq.gtf" ]; then
+        spliceai_gff="grch38"
+    fi
+    bash spliceai/spliceai_snp.sh "$single_var_vcf_file" "$OUTPUT_DIR/PLX_spliceai_output.vcf" "$REF_FASTA" "$spliceai_gff" > "$spliceai_log" 2>&1
+
     if [ $? -ne 0 ]; then
         echo "Error: SpliceAI prediction failed. See the log file: $spliceai_log" | tee -a "$spliceai_log"
         exit 1
