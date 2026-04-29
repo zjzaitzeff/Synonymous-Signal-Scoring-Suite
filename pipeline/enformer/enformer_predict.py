@@ -1,7 +1,6 @@
 import sys
 import gzip
 import pandas as pd
-import numpy as np
 import tensorflow as tf
 from pathlib import Path
 path_to_script = Path(__file__).resolve().parent
@@ -38,8 +37,7 @@ if __name__ == "__main__":
     model_path = f"{path_to_script}/model"
     transform_path = f"{path_to_script}/transform/models_enformer.finetuned.SAD.robustscaler-PCA500-robustscaler.transform.pkl"
 
-    # TODO find a better place for this reference genome once we have consolidated
-    fasta_file = f"/pipeline/spliceai/hg38.fa"
+    fasta_file = f"ref/hg38.fa"
     targets_txt = f"{path_to_script}/targets_human.txt"
     df_targets = pd.read_csv(targets_txt, sep="\t")
 
