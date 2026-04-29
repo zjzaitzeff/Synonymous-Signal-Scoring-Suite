@@ -18,6 +18,7 @@ pipeline/ref/GCF_000001405.40_rna.fna
 pipeline/ref/GCF_000001405.40_sequence_report.jsonl
 pipeline/ref/GCF_000001405.40.gz
 pipeline/ref/GCF_000001405.40.gz.tbi
+/sandbox/pipeline/ref/hg38.ncbiRefSeq.gtf
 pipeline/ref/snake/
 pipeline/ref/clinvar.vcf.gz
 pipeline/ref/clinvar.vcf.gz.tbi
@@ -81,7 +82,7 @@ pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/RNAforester/src/RNAforester
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/b2ct
 pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Utils/popt
 
-# super computer files
+# supercomputer files
 /deepmind-research-master
 /enformer
 /gTAI
