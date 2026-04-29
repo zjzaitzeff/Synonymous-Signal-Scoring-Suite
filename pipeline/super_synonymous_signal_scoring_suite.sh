@@ -184,9 +184,9 @@ if [ "$SLURM" = True ] && [ ${#ALL_JOB_IDS[@]} -gt 0 ]; then
     # Convert array to comma-separated string for squeue
     ID_LIST=$(IFS=,; echo "${ALL_JOB_IDS[*]}")
     
-    # This loop checks the queue every 30 seconds
+    # This loop checks the queue every 5 seconds
     while squeue -j "$ID_LIST" -h | grep -q ' '; do
-        sleep 30
+        sleep 5
     done
     echo "All jobs finished."
 fi
