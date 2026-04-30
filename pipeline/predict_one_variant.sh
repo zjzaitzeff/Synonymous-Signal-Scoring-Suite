@@ -31,7 +31,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 mkdir -p $OUTPUT_DIR
 
-echo ""
 echo "Running pipeline for: $INPUT_DIR"
 
 dirname=${INPUT_DIR##*/}

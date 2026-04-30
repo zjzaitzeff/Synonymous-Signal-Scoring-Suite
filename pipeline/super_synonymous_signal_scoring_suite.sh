@@ -19,22 +19,23 @@
 # bash super_synonymous_signal_scoring_suite.sh -i inputs/one_syn_var.vcf -o one_var_output -s True
 # bash super_synonymous_signal_scoring_suite.sh -i inputs/ten_syn_var.vcf -o ten_var_outputs
 # Snake:
-# bash predict_one_variant.sh ../snake/output/inputs/NDUFB6-NC_045543.1-60321940/ snake_variant_output/ ref/snake/snake_motif_file.txt 500 snake_data/GCF_009769535.1_rThaEle1.pri_genomic.fna snake_data/genomic.gff snake_data/snake_codon_eff.csv False
+# bash bash super_synonymous_signal_scoring_suite.sh -i inputs/snake/Extracted_SNPs_for_Matt.recode.vcf -o outputs_snake -m ref/snake/snake_motif_file.txt -g ref/snake/genomic.gff -w ref/snake/GCF_009769535.1_rThaEle1.pri_genomic.fna -e ref/snake/snake_codon_eff.csv -s True -x False
+# bash predict_one_variant.sh ../snake/output/inputs/NDUFB6-NC_045543.1-60321940/ snake_variant_output/ ref/snake/snake_motif_file.txt 500 ref/snake/GCF_009769535.1_rThaEle1.pri_genomic.fna ref/snake/genomic.gff ref/snake/snake_codon_eff.csv False
 
-#parse arguements and INPUTS
+# parse arguments
 show_help() {
     echo "Options:"
     echo "-i input file"
     echo "-o output folder"
     echo "-m Motif file"
-    echo "-n Truncate mRNA number"
-    echo "-c Clinvar VCF"
-    echo "-s SLURM (True or False)"
-    echo "-d DOCKER (True or False)"
-    echo "-t Time per variant"
     echo "-g GFF/GTF file"
     echo "-w Reference FASTA file"
     echo "-e Relative codon efficiency file"
+    echo "-n Truncate mRNA number"
+    echo "-s SLURM (True or False)"
+    echo "-d DOCKER (True or False)"
+    echo "-c Clinvar VCF"
+    echo "-t Time per variant"
     echo "-x Disable enformer (Non-human test)"
     echo "-h Usage"
 }
@@ -173,6 +174,7 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
             printf ' %q' "${predict_one_variant_cmd[@]}"
             printf '\n'
             "${predict_one_variant_cmd[@]}"
+            echo ""
         fi
     fi
 done
