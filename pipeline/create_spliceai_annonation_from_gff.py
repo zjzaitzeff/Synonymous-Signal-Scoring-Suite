@@ -128,7 +128,8 @@ def read_cds_records(path: Path) -> OrderedDict[str, CdsRecord]:
     with path.open(newline="") as handle:
         reader = csv.reader(handle, delimiter="\t")
         for line_number, fields in enumerate(reader, start=1):
-            if not fields or fields[0].startswith("#"):
+            # skip scaffolds and contigs
+            if not fields or fields[0].startswith("#") or fields[0].startswith("NW_") or fields[0].startswith("NT_"):
                 continue
             if len(fields) != 9:
                 raise ValueError(f"Line {line_number} does not have 9 tab-delimited fields.")
@@ -147,16 +148,23 @@ def read_cds_records(path: Path) -> OrderedDict[str, CdsRecord]:
                 skipped_without_key += 1
                 continue
 
+            chrom = fields[0]
+            if key in records and (chrom == "chrY" or chrom == "Y" or chrom.startswith("NC_000024")):
+                continue
             if key not in records:
                 records[key] = CdsRecord(
                     name=display_name(attributes, key),
-                    chrom=fields[0],
+                    chrom=chrom,
                     strand=fields[6],
                 )
             record = records[key]
-            if record.chrom != fields[0] or record.strand != fields[6]:
+            if record.chrom != chrom:
                 raise ValueError(
-                    f"Line {line_number} conflicts with earlier CDS rows for {key}."
+                    f"Chromosome on {line_number} conflicts with earlier CDS rows for {key}. {record.chrom} != {chrom}"
+                )
+            if record.strand != fields[6]:
+                raise ValueError(
+                    f"Strand on {line_number} conflicts with earlier CDS rows for {key}."
                 )
             record.add_interval(start, end)
 
