@@ -19,14 +19,14 @@ def read_vcf(vcf_file):
                     chrom_start_index = line.find("ID=") + 3
                     chrom_end_index = line.find(",", chrom_start_index)
                     chrom = line[chrom_start_index:chrom_end_index]
-                    new_chrom = helper.convert_chrom_format(chrom, helper.get_chrom_format(chrom), "chr")
+                    new_chrom = helper.convert_chrom_format(chrom, helper.get_chrom_format(chrom), "ncbi")
                     line = line.replace(f"ID={chrom}", f"ID={new_chrom}")
                 headers.append(line)
                 continue
             items = line.strip().split('\t')
             chrom = items[0]
             # convert chrom to chr format if needed
-            items[0] = helper.convert_chrom_format(chrom, helper.get_chrom_format(chrom), "chr")
+            items[0] = helper.convert_chrom_format(chrom, helper.get_chrom_format(chrom), "ncbi")
             pos = items[1]
             variants[(chrom, pos)] = '\t'.join(items) + '\n'
     return headers, variants
@@ -34,8 +34,6 @@ def read_vcf(vcf_file):
 if __name__ == "__main__":
     input_vcf = sys.argv[1]
     output_dir = sys.argv[2]
-    # input_vcf = "./inputs/syn_variants.vcf"
-    # output_dir = "./outputs/inputs"
 
     inputs_valid = True
     if not os.path.isfile(input_vcf):
