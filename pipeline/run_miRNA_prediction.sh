@@ -8,6 +8,9 @@ miRNA=$1
 mRNA=$2
 output=$3
 
+# prevents core files from being generated if a program fails
+ulimit -c 0 || true
+
 echo "Running miRNA prediction with inputs:"
 echo -e "\tmiRNA file: $miRNA"
 echo -e "\tmRNA file: $mRNA"
@@ -36,7 +39,7 @@ fi
 # make the output directory
 mkdir -p $output
 
-############################################
+####################################################################################################
 # make sure miRNA and mRNA files exist in both TargetScan and FASTA formats
 # if the miRNA sequence file is in the TargetScan format, convert it to FASTA format
 miRNAExtension="${miRNA##*.}"
@@ -105,7 +108,7 @@ else
     echo "Error: mRNA file must be in FASTA or TargetScan format"
     exit 1
 fi
-############################################
+####################################################################################################
 
 echo ""
 echo "miRNA FASTA file: $miRNAFasta"
@@ -113,18 +116,21 @@ echo "miRNA TargetScan file: $miRNATargetScan"
 echo "mRNA FASTA file: $mRNAFasta"
 echo "mRNA TargetScan file: $mRNATargetScan"
 echo "Output directory: $output"
+echo ""
 
 # run predictions
-echo -e "\nStarting miRanda prediction"
+# miRanda
 (
     start_miranda=$(date +%s)
     if ! command -v miranda &> /dev/null; then
-        echo "no docker"
-        miRanda/miranda $miRNAFasta $mRNAFasta -out "${output}miRanda_output.txt" -sc 50 > "${output}miRanda.log" 2>&1
+        miranda_cmd=(miRanda/miranda "$miRNAFasta" "$mRNAFasta" -out "${output}miRanda_output.txt" -sc 50)
     else
-        echo "docker, using docker env"
-        miranda $miRNAFasta $mRNAFasta -out "${output}miRanda_output.txt" -sc 50 > "${output}miRanda.log" 2>&1
+        miranda_cmd=(miranda "$miRNAFasta" "$mRNAFasta" -out "${output}miRanda_output.txt" -sc 50)
     fi
+    printf 'Running miRanda prediction with command:'
+    printf ' %q' "${miranda_cmd[@]}"
+    printf '\n'
+    "${miranda_cmd[@]}" > "${output}miRanda.log" 2>&1
 
     if [ $? -ne 0 ]; then
         echo "Error: miRanda prediction failed. See the log file: ${output}miRanda.log"
@@ -135,10 +141,14 @@ echo -e "\nStarting miRanda prediction"
     fi
 ) &
 
-echo -e "\nStarting PITA prediction"
+# PITA
 (
     start_pita=$(date +%s)
-    "./pita/pita_prediction.pl" -utr "$mRNAFasta" -mir "$miRNAFasta" -prefix "$output" > "${output}/pita.log" 2>&1
+    pita_cmd=("./pita/pita_prediction.pl" -utr "$mRNAFasta" -mir "$miRNAFasta" -prefix "$output")
+    printf 'Running PITA prediction with command:'
+    printf ' %q' "${pita_cmd[@]}"
+    printf '\n'
+    "${pita_cmd[@]}" > "${output}/pita.log" 2>&1
     if [ $? -ne 0 ]; then
         echo "Error: PITA prediction failed. See the log file: ${output}pita.log"
         exit 1
@@ -148,14 +158,18 @@ echo -e "\nStarting PITA prediction"
     fi
 ) &
 
-echo -e "\nStarting TargetScan prediction"
+# TargetScan
 (
     start_targetscan=$(date +%s)
     # if the output file already exists, delete it
     if [ -f "${output}targetscan_output.tsv" ]; then
         rm "${output}targetscan_output.tsv"
     fi
-    TargetScan/targetscan_70.pl $miRNATargetScan $mRNATargetScan "${output}targetscan_output.tsv" > "${output}targetscan.log" 2>&1
+    targetscan_cmd=(TargetScan/targetscan_70.pl "$miRNATargetScan" "$mRNATargetScan" "${output}targetscan_output.tsv")
+    printf 'Running TargetScan prediction with command:'
+    printf ' %q' "${targetscan_cmd[@]}"
+    printf '\n'
+    "${targetscan_cmd[@]}" > "${output}targetscan.log" 2>&1
     if [ $? -ne 0 ]; then
         echo "Error: TargetScan prediction failed. See the log file: ${output}targetscan.log"
         exit 1
