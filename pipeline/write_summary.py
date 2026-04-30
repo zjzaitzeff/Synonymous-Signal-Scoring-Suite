@@ -137,6 +137,8 @@ def summarize_spliceai(file_path):
     items = line.strip().split('\t')
     info_field = items[7]
     info_items = info_field.split(';')
+    max_score = "NA"
+    max_score_type = "No scores generated"
     for item in info_items:
         if item.startswith("SpliceAI="):
             spliceai_items = item.split('|')
