@@ -116,7 +116,7 @@ pipeline/clinvar.vcf
 /pipeline/slurm_jag1_test/
 /pipeline/ten_var_outputs/
 /pipeline/one_var_output/
-/pipeline/snake_variant_output/
+/pipeline/outputs_snake/
 /more_testing/
 /more_testing2/
 /snake/
