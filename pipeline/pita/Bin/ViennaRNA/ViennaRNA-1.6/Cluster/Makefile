@@ -37,8 +37,8 @@ POST_INSTALL = :
 NORMAL_UNINSTALL = :
 PRE_UNINSTALL = :
 POST_UNINSTALL = :
-build_triplet = arm-apple-darwin24.6.0
-host_triplet = arm-apple-darwin24.6.0
+build_triplet = x86_64-unknown-linux-gnu
+host_triplet = x86_64-unknown-linux-gnu
 bin_PROGRAMS = AnalyseDists$(EXEEXT) AnalyseSeqs$(EXEEXT)
 subdir = Cluster
 DIST_COMMON = $(noinst_HEADERS) $(srcdir)/Makefile.am \
@@ -80,24 +80,24 @@ HEADERS = $(noinst_HEADERS)
 ETAGS = etags
 CTAGS = ctags
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
-ACLOCAL = ${SHELL} /Users/mattcloward/Desktop/grad-school/projects/synonymous-signal-scoring-suite/pipeline_docker_prac/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run aclocal-1.9
+ACLOCAL = ${SHELL} /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run aclocal-1.9
 AMDEP_FALSE = #
 AMDEP_TRUE = 
-AMTAR = ${SHELL} /Users/mattcloward/Desktop/grad-school/projects/synonymous-signal-scoring-suite/pipeline_docker_prac/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run tar
-AUTOCONF = ${SHELL} /Users/mattcloward/Desktop/grad-school/projects/synonymous-signal-scoring-suite/pipeline_docker_prac/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run autoconf
-AUTOHEADER = ${SHELL} /Users/mattcloward/Desktop/grad-school/projects/synonymous-signal-scoring-suite/pipeline_docker_prac/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run autoheader
-AUTOMAKE = ${SHELL} /Users/mattcloward/Desktop/grad-school/projects/synonymous-signal-scoring-suite/pipeline_docker_prac/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run automake-1.9
-AWK = awk
+AMTAR = ${SHELL} /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run tar
+AUTOCONF = ${SHELL} /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run autoconf
+AUTOHEADER = ${SHELL} /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run autoheader
+AUTOMAKE = ${SHELL} /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run automake-1.9
+AWK = gawk
 CC = gcc
-CCDEPMODE = depmode=gcc3
+CCDEPMODE = depmode=none
 CFLAGS = -std=gnu89 -g -O2 -fPIC
 CPP = gcc -E
 CPPFLAGS = 
 CYGPATH_W = echo
 DEFS = -DHAVE_CONFIG_H
 DEPDIR = .deps
-ECHO_C = \c
-ECHO_N = 
+ECHO_C = 
+ECHO_N = -n
 ECHO_T = 
 EGREP = grep -E
 EXEEXT = 
@@ -105,12 +105,12 @@ INSTALL_DATA = ${INSTALL} -m 644
 INSTALL_PROGRAM = ${INSTALL}
 INSTALL_SCRIPT = ${INSTALL}
 INSTALL_STRIP_PROGRAM = ${SHELL} $(install_sh) -c -s
-ISODATE = 2026-02-17
+ISODATE = 2026-04-21
 LDFLAGS = 
 LIBOBJS = 
 LIBS = 
 LTLIBOBJS = 
-MAKEINFO = ${SHELL} /Users/mattcloward/Desktop/grad-school/projects/synonymous-signal-scoring-suite/pipeline_docker_prac/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run makeinfo
+MAKEINFO = ${SHELL} /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/missing --run makeinfo
 MAKE_CLUSTER_FALSE = 
 MAKE_CLUSTER_TRUE = #
 MAKE_FORESTER_FALSE = #
@@ -127,7 +127,7 @@ PACKAGE_STRING = ViennaRNA 1.6
 PACKAGE_TARNAME = ViennaRNA
 PACKAGE_VERSION = 1.6
 PATH_SEPARATOR = :
-PerlCmd = /usr/bin/perl
+PerlCmd = /apps/spack/root/opt/spack/linux-rhel9-haswell/gcc-13.2.0/perl-5.38.0-psudsq4pm3bvakk4mohtuolzima27rvh/bin/perl
 RANLIB = ranlib
 SET_MAKE = 
 SHELL = /bin/sh
@@ -136,34 +136,34 @@ VERSION = 1.6
 ac_ct_CC = gcc
 ac_ct_RANLIB = ranlib
 ac_ct_STRIP = 
-am__fastdepCC_FALSE = #
-am__fastdepCC_TRUE = 
+am__fastdepCC_FALSE = 
+am__fastdepCC_TRUE = #
 am__include = include
 am__leading_dot = .
 am__quote = 
 am__tar = ${AMTAR} chof - "$$tardir"
 am__untar = ${AMTAR} xf -
 bindir = ${exec_prefix}/bin
-build = arm-apple-darwin24.6.0
+build = x86_64-unknown-linux-gnu
 build_alias = 
-build_cpu = arm
-build_os = darwin24.6.0
-build_vendor = apple
+build_cpu = x86_64
+build_os = linux-gnu
+build_vendor = unknown
 datadir = ${prefix}/share
 exec_prefix = ${prefix}
-host = arm-apple-darwin24.6.0
+host = x86_64-unknown-linux-gnu
 host_alias = 
-host_cpu = arm
-host_os = darwin24.6.0
-host_vendor = apple
+host_cpu = x86_64
+host_os = linux-gnu
+host_vendor = unknown
 includedir = ${prefix}/include
 infodir = ${prefix}/info
-install_sh = /Users/mattcloward/Desktop/grad-school/projects/synonymous-signal-scoring-suite/pipeline_docker_prac/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/install-sh
+install_sh = /home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/install-sh
 libdir = ${exec_prefix}/lib
 libexecdir = ${exec_prefix}/libexec
 localstatedir = ${prefix}/var
 mandir = ${prefix}/man
-mkdir_p = $(install_sh) -d
+mkdir_p = mkdir -p --
 oldincludedir = /usr/include
 prefix = /usr/local
 program_transform_name = s,x,x,
@@ -271,18 +271,18 @@ include ./$(DEPDIR)/statgeom.Po
 include ./$(DEPDIR)/treeplot.Po
 
 .c.o:
-	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ $<; \
-	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
-#	source='$<' object='$@' libtool=no \
-#	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) \
-#	$(COMPILE) -c $<
+#	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ $<; \
+#	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
+	source='$<' object='$@' libtool=no \
+	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) \
+	$(COMPILE) -c $<
 
 .c.obj:
-	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ `$(CYGPATH_W) '$<'`; \
-	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
-#	source='$<' object='$@' libtool=no \
-#	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) \
-#	$(COMPILE) -c `$(CYGPATH_W) '$<'`
+#	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ `$(CYGPATH_W) '$<'`; \
+#	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
+	source='$<' object='$@' libtool=no \
+	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) \
+	$(COMPILE) -c `$(CYGPATH_W) '$<'`
 uninstall-info-am:
 install-man1: $(man1_MANS) $(man_MANS)
 	@$(NORMAL_INSTALL)

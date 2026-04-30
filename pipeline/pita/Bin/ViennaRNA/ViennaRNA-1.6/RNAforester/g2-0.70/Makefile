@@ -22,7 +22,7 @@ INCDIR = /usr/local/include
 SHELL = /bin/sh
 
 CC           = gcc
-CFLAGS       = -I./src -std=gnu89 -g -O2 -fPIC  -I/usr/local/include -DPACKAGE_NAME=\"\" -DPACKAGE_TARNAME=\"\" -DPACKAGE_VERSION=\"\" -DPACKAGE_STRING=\"\" -DPACKAGE_BUGREPORT=\"\" -DUNIX=1 -DX_DISPLAY_MISSING=1 -DDO_PS=1 -DDO_FIG=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 -DHAVE_LIMITS_H=1 
+CFLAGS       = -I./src -std=gnu89 -g -O2 -fPIC  -I/usr/local/include -DPACKAGE_NAME=\"\" -DPACKAGE_TARNAME=\"\" -DPACKAGE_VERSION=\"\" -DPACKAGE_STRING=\"\" -DPACKAGE_BUGREPORT=\"\" -DLINUX=1 -DX_DISPLAY_MISSING=1 -DDO_PS=1 -DDO_FIG=1 -DDO_X11=1 -DSTDC_HEADERS=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_MEMORY_H=1 -DHAVE_STRINGS_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_UNISTD_H=1 -DHAVE_LIMITS_H=1 
 INSTALL      = /usr/bin/install -c
 INSTALL_DATA = ${INSTALL} -m 644
 FIND         = find
@@ -31,7 +31,7 @@ AR           = ar
 ARFLAGS      = -cr
 RANLIB       = ranlib
 LD           = ld
-LDFLAGS      =   -L/usr/local/lib -lm
+LDFLAGS      =   -L/usr/local/lib -lm -lX11
 
 
 BASE_DIR = ./src
@@ -52,9 +52,9 @@ FIG_DIR = ./src/FIG
 FIG_SRC = $(FIG_DIR)/g2_FIG.c
 FIG_INS = $(FIG_DIR)/g2_FIG.h
 
-#X11_DIR = ./src/X11
-#X11_SRC = $(X11_DIR)/g2_X11.c
-#X11_INS = $(X11_DIR)/g2_X11.h
+X11_DIR = ./src/X11
+X11_SRC = $(X11_DIR)/g2_X11.c
+X11_INS = $(X11_DIR)/g2_X11.h
 
 #WIN32_DIR = ./src/WIN32
 #WIN32_SRC = $(WIN32_DIR)/g2_win32.c $(WIN32_DIR)/g2_win32_thread.c 
@@ -86,7 +86,7 @@ all: libg2.a
 	test -d ./include || mkdir ./include
 	cp $(INS) ./include/
 
-shared: libg2.so
+shared: libg2.so.0.$(G2_VERSION)
 	@echo
 
 
@@ -94,8 +94,8 @@ libg2.a: $(OBJ)
 	$(AR) $(ARFLAGS) libg2.a $(OBJ)
 	test ! -n "$(RANLIB)" || $(RANLIB) $@
 
-libg2.so: $(OBJ)
-	  -o $@ $(OBJ) 
+libg2.so.0.$(G2_VERSION): $(OBJ)
+	ld -shared -soname libg2.so.0 -o $@ $(OBJ) 
 
 install: libg2.a
 	test -d $(LIBDIR) || mkdir -p $(LIBDIR)
@@ -127,7 +127,7 @@ clean:
 	-rm -f ./g2_perl/test.jpg
 	-rm -f ./g2_perl/test.fig
 	-rm -f ./g2_perl/Makefile.old
-	-rm -f ./libg2.so
+	-rm -f ./libg2.so.0.$(G2_VERSION)
 	-rm -f libg2.$(G2_VERSION).a
 	-rm -f a.out
 	-rm -fr doc/html/ doc/latex/ doc/g2_refman.ps doc/g2_refman.pdf
