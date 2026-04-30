@@ -86,4 +86,4 @@ if __name__ == "__main__":
             # print(f"Wrote single variant VCF: {variant_vcf_path}")
             num_vcfs_written += 1
     
-    print(f"Wrote {num_vcfs_written} single variant VCF files.")
+    print(f"Wrote {num_vcfs_written} single variant VCF file(s).")
