@@ -122,8 +122,37 @@ echo "Running vcf2fasta.py"
 python vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "$REF_FASTA" --gff "$GFF" --out "$INPUTS_FOLDER" --feat "mRNA,CDS,transcript" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
 echo ""
 python prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER"
-####################################################################################################\
 
+# generate a SpliceAI annotation file if not using default GFF, putting it in the INPUTS_FOLDER
+SPLICEAI_ANNOTATION="$GFF"
+spliceai_annotation_name="$(basename "$SPLICEAI_ANNOTATION")"
+spliceai_annotation_name_lower="$(printf '%s' "$spliceai_annotation_name" | tr '[:upper:]' '[:lower:]')"
+
+case "$spliceai_annotation_name_lower" in
+    hg38.ncbirefseq.gtf)
+        SPLICEAI_ANNOTATION="grch38"
+        ;;
+    *.gtf|*.gff|*.gff3)
+        annotation_base="${spliceai_annotation_name%.*}"
+        generated_spliceai_annotation="$INPUTS_FOLDER/${annotation_base}.spliceai_annotation.txt"
+        ANNOTATION_GENERATOR="$SCRIPT_DIR/create_spliceai_annonation_from_gff.py"
+
+        if [[ ! -s "$generated_spliceai_annotation" ]]; then
+            echo "Generating SpliceAI annotation from $SPLICEAI_ANNOTATION..."
+            if ! python "$ANNOTATION_GENERATOR" "$SPLICEAI_ANNOTATION" "$generated_spliceai_annotation"; then
+                echo "Error: failed to generate SpliceAI annotation from $SPLICEAI_ANNOTATION." >&2
+                exit 1
+            fi
+        else
+            echo "Using existing SpliceAI annotation: $generated_spliceai_annotation"
+        fi
+
+        SPLICEAI_ANNOTATION="$generated_spliceai_annotation"
+        ;;
+esac
+
+####################################################################################################
+echo "Running each variant through predict_one_variant.sh"
 # Initialize an empty list to track Job IDs
 ALL_JOB_IDS=()
 
@@ -146,6 +175,7 @@ for INPUT_DIR in $INPUTS_FOLDER/*; do
             "$EFF_FILE"
             "$USE_ENFORMER"
             "$CLINVAR_VCF"
+            "$SPLICEAI_ANNOTATION"
         )
         
         # if slurm

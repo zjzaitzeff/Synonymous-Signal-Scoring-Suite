@@ -22,6 +22,8 @@ EFF_FILE=$7
 USE_ENFORMER=$8
 # can leave blank
 CLINVAR_VCF=$9
+# SpliceAI annotation file or built-in annotation name
+SPLICEAI_ANNOTATION=${10:-$GFF}
 
 # remove trailing slashes if they exist
 INPUT_DIR="${INPUT_DIR%/}"
@@ -35,6 +37,7 @@ echo "Running pipeline for: $INPUT_DIR"
 
 dirname=${INPUT_DIR##*/}
 single_var_vcf_file="${INPUT_DIR}/${dirname}.vcf"
+SPLICEAI_ANNOTATION_OUTPUT_DIR="$(dirname "$INPUT_DIR")"
 # get mRNA files that start with mRNA OR transcript
 shopt -s nullglob
 mRNA_candidates=("$INPUT_DIR"/mRNA-*.fa "$INPUT_DIR"/transcript-*.fa)
@@ -85,11 +88,11 @@ echo -e "\nStarting splice site prediction with SpliceAI"
 (
     start_spliceai=$(date +%s)
     spliceai_log="${OUTPUT_DIR}/log_SpliceAI.log"
-    spliceai_gff="$GFF"
+    spliceai_gff="$SPLICEAI_ANNOTATION"
     if [ "$spliceai_gff" = "ref/hg38.ncbiRefSeq.gtf" ]; then
         spliceai_gff="grch38"
     fi
-    bash spliceai/spliceai_snp.sh "$single_var_vcf_file" "$OUTPUT_DIR/PLX_spliceai_output.vcf" "$REF_FASTA" "$spliceai_gff" > "$spliceai_log" 2>&1
+    bash spliceai/spliceai_snp.sh "$single_var_vcf_file" "$OUTPUT_DIR/PLX_spliceai_output.vcf" "$REF_FASTA" "$spliceai_gff" "$SPLICEAI_ANNOTATION_OUTPUT_DIR" > "$spliceai_log" 2>&1
 
     if [ $? -ne 0 ]; then
         echo "Error: SpliceAI prediction failed. See the log file: $spliceai_log" | tee -a "$spliceai_log"

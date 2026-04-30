@@ -2,6 +2,7 @@ input=$1
 output=$2
 GENOME=$3
 ANNOTATION="${4:-grch38}"
+ANNOTATION_OUTPUT_DIR="${5:-}"
 #ANNOTATION="/home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/snake_data/cleaned_annotation.gff"
 
 # possible places where spliceai can be
@@ -31,6 +32,25 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ANNOTATION_GENERATOR="$SCRIPT_DIR/../create_spliceai_annonation_from_gff.py"
 
+infer_annotation_output_dir() {
+    local input_dir input_parent output_dir output_parent
+
+    input_dir="$(dirname "$input")"
+    input_parent="$(dirname "$input_dir")"
+    output_dir="$(dirname "$output")"
+    output_parent="$(dirname "$output_dir")"
+
+    if [[ "$(basename "$input_dir")" == "inputs" ]]; then
+        printf '%s\n' "$input_dir"
+    elif [[ "$(basename "$input_parent")" == "inputs" ]]; then
+        printf '%s\n' "$input_parent"
+    elif [[ -d "$output_parent/inputs" ]]; then
+        printf '%s\n' "$output_parent/inputs"
+    else
+        printf '%s\n' "$input_dir"
+    fi
+}
+
 annotation_name="$(basename "$ANNOTATION")"
 annotation_name_lower="$(printf '%s' "$annotation_name" | tr '[:upper:]' '[:lower:]')"
 
@@ -38,15 +58,21 @@ case "$annotation_name_lower" in
     grch37|grch38)
         ;;
     *.gtf|*.gff|*.gff3)
-        output_dir="$(dirname "$output")"
-        mkdir -p "$output_dir"
+        if [[ -z "$ANNOTATION_OUTPUT_DIR" ]]; then
+            ANNOTATION_OUTPUT_DIR="$(infer_annotation_output_dir)"
+        fi
+        mkdir -p "$ANNOTATION_OUTPUT_DIR"
         annotation_base="${annotation_name%.*}"
-        generated_annotation="$output_dir/${annotation_base}.spliceai_annotation.txt"
+        generated_annotation="$ANNOTATION_OUTPUT_DIR/${annotation_base}.spliceai_annotation.txt"
 
-        echo "Generating SpliceAI annotation from $ANNOTATION..."
-        if ! python3 "$ANNOTATION_GENERATOR" "$ANNOTATION" "$generated_annotation"; then
-            echo "Error: failed to generate SpliceAI annotation from $ANNOTATION." >&2
-            exit 1
+        if [[ ! -s "$generated_annotation" ]]; then
+            echo "Generating SpliceAI annotation from $ANNOTATION..."
+            if ! python3 "$ANNOTATION_GENERATOR" "$ANNOTATION" "$generated_annotation"; then
+                echo "Error: failed to generate SpliceAI annotation from $ANNOTATION." >&2
+                exit 1
+            fi
+        else
+            echo "Using existing SpliceAI annotation: $generated_annotation"
         fi
         ANNOTATION="$generated_annotation"
         ;;
