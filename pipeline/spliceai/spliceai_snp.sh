@@ -55,7 +55,8 @@ annotation_name="$(basename "$ANNOTATION")"
 annotation_name_lower="$(printf '%s' "$annotation_name" | tr '[:upper:]' '[:lower:]')"
 
 case "$annotation_name_lower" in
-    grch37|grch38)
+    gcf_000001405.40_genomic.gff)
+        ANNOTATION="spliceai/annotations/GCF_000001405.40.txt"
         ;;
     *.gtf|*.gff|*.gff3)
         if [[ -z "$ANNOTATION_OUTPUT_DIR" ]]; then

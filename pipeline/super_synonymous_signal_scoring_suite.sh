@@ -46,8 +46,8 @@ CLINVAR_VCF=""
 SLURM=False
 DOCKER=False
 TIME_PER_VARIANT="00:30:00"
-GFF="ref/hg38.ncbiRefSeq.gtf"
-REF_FASTA="ref/hg38.fa"
+GFF="ref/GCF_000001405.40_genomic.gff"
+REF_FASTA="ref/GCF_000001405.40_GRCh38.p14_genomic.fna"
 EFF_FILE="ref/GRCh38_longest_isoforms-wij.csv"
 USE_ENFORMER=True
 while getopts "i:o:m:n:c:s:d:t:g:w:e:q:h:x" opt; do
@@ -94,9 +94,10 @@ INPUT_FILE_NAME="${INPUT_FILE##*/}"
 INPUT_FILE_NAME="${INPUT_FILE_NAME%.vcf.gz}"
 INPUT_FILE_NAME="${INPUT_FILE_NAME%.vcf}"
 
-# remove samples from the input VCF
+# remove samples from the input VCF and replace chromosome IDs with RefSeq chromosome IDs
 NEW_INPUT_FILE="${INPUTS_FOLDER}/${INPUT_FILE_NAME}-samples-removed.vcf"
-bcftools view -G "$INPUT_FILE" -Ov -o "$NEW_INPUT_FILE"
+CHROM_RENAME_FILE="${SCRIPT_DIR}/refseq_chrom_rename.tsv"
+bcftools view -G "$INPUT_FILE" -Ou | bcftools annotate --rename-chrs "$CHROM_RENAME_FILE" -Ov -o "$NEW_INPUT_FILE"
 
 # bgzip and index the VCF
 BG_INPUT_FILE=""
@@ -119,7 +120,10 @@ fi
 #python vcf2fasta.py --vcf "inputs/syn_variants.vcf.gz" --fasta "ref/GCF_000001405.40_GRCh38.p14_genomic.fna" --gff "ref/GCF_000001405.40_genomic.gff" --out "outputs/inputs" --feat "mRNA,CDS" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
 echo ""
 echo "Running vcf2fasta.py"
-python vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "$REF_FASTA" --gff "$GFF" --out "$INPUTS_FOLDER" --feat "mRNA,CDS,transcript" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
+vcf2fasta_cmd=(python vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "$REF_FASTA" --gff "$GFF" --out "$INPUTS_FOLDER" --feat "mRNA,CDS,transcript" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant)
+printf '%q ' "${vcf2fasta_cmd[@]}"
+echo
+"${vcf2fasta_cmd[@]}"
 echo ""
 python prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER"
 
@@ -129,8 +133,8 @@ spliceai_annotation_name="$(basename "$SPLICEAI_ANNOTATION")"
 spliceai_annotation_name_lower="$(printf '%s' "$spliceai_annotation_name" | tr '[:upper:]' '[:lower:]')"
 
 case "$spliceai_annotation_name_lower" in
-    hg38.ncbirefseq.gtf)
-        SPLICEAI_ANNOTATION="grch38"
+    gcf_000001405.40_genomic.gff)
+        SPLICEAI_ANNOTATION="spliceai/annotations/GCF_000001405.40.txt"
         ;;
     *.gtf|*.gff|*.gff3)
         annotation_base="${spliceai_annotation_name%.*}"

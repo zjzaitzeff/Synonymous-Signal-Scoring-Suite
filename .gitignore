@@ -113,6 +113,7 @@ hg38.fa.fai
 /pipeline/output_slurm/
 /pipeline/practice_slurm_jag1_output/
 /pipeline/slurm_jag1_test/
+/pipeline/ten_var_output/
 /pipeline/ten_var_outputs/
 /pipeline/one_var_output/
 /pipeline/outputs_snake/
