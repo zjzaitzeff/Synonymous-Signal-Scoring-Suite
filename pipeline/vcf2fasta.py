@@ -366,6 +366,7 @@ def processGeneNameGTF(lastfield):
     """
     last = collections.defaultdict()
     for i in lastfield.split(";"):
+        i = i.strip()
         if " " in i:
             x = i.split(" ")
             last[x[0]] = re.sub('"| ', "", x[1])
