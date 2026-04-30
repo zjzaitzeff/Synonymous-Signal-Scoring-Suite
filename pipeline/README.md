@@ -4,15 +4,10 @@
     2. Rename files so it's clearer which ones to run first, second, etc.
     3. Document the pipeline (I've written my process here, but we need a more generic process for the user, ideally with as few steps as possible)
 2. Main pipeline
-    1. Put everything into one file so users only have to run one command (vcf2fasta, prep_single_variant_vcfs.py, and bash get_data_pipeline_copy.sh)
-    2. Reorganize the main pipeline's inputs to use options so order matters less, or consider if the order is good right now. Remove default options.
-    3. Remove commented out code and add any necessary comments
-    4. Test running without slurm option- might run each variant sequentially
-    5. Better text at end (not just All done!)
-    6. Make it more obvious to run the master summary script after the main pipeline finishes
-3. Consolidate required reference files
-    1. duplicate ref FASTAs used by Sei, SpliceAI, and vcf2fasta- can we have them all use the vcf2fasta one?
-    2. We don't need most of the reference files (CDS, RNA)
+    1. Needs to download reference files automatically on first run if not present
+    2. Remove commented out code and add any necessary comments
+    3. Better text at end (not just All done!)
+3. Consolidate required reference files: we don't need most of the reference files (CDS, RNA)
 4. What options will the user want that we haven't made available?
 5. Revisit the wij file- we tried using gTAI, but the values were REALLY weird. Is there a better file we should use? Do we want to do any tissue/cell-specific stuff?
 6. Implement and test the features listed as TODO throughout the pipeline
@@ -20,18 +15,15 @@
         1. Make sure all features/options are also implemented for GTFs and BED files
         2. Add an "ignore samples" option that creates a new VCF with all samples removed. vcf2fasta then can treat this file as REF ALT
         3. Handle multiple alts in VCF (ex: G,T). We are currently only testing the first one!
-        4. If --mane is used, but the gff doesn't use the MANEselect tag, ignore that option
-        5. Check that the VCF is indexed before proceeding
-        6. Optimize:
+        4. Check that the VCF is indexed before proceeding
+        5. Optimize:
             1. For the GFF, skip reading chromosomes not in the VCF (making sure to check different chromosome formats)
             2. Remove getSequences prep
             3. Remove duplicate code
-        7. Less critical:
+        6. Less critical:
             1. If user intentionally uses "" for feat, select all features instead of defaulting to "gene"
             2. Fix print statements that write out lists that previously weren't lists
             3. Add ability to put all sequence pairs in the same file
-    2. write_summary.py
-        1. Write largest spliceAI score and make it clear if donor/accepter and loss/gain
     2. master_summary.py
         1. Use sys.argv instead
         2. Find a better fix for when GFF and input VCF genes are not the same
@@ -40,7 +32,6 @@
         2. Need to explain my cutoffs:
             1. codon_efficiency (+-0.5)
             2. vienna (outliers)- need outliers for non-GWAS SNPs for this to be better
-            3. Sei (>=0.18)- was this in their paper?
     4. write_summary.py
         1. Rename functions
         2. Print "delta" instead of the delta sign since the sign can break some text editors
@@ -51,8 +42,7 @@
 8. Can we do fine mapping on the GWAS synonymous variants before running them through out pipeline?
 9. Adapt the pipeline to work for other species too
 	1. SpliceAI needs to run on sequences when the species is not human
-	2. Sei needs species-specific reference genome
-	3. What do we do about the miRNA motif file?
+	2. What do we do about the miRNA motif file?
 10. Revisit pickling error for Enformer model parameters (see Codex description under the heading "Enformer Model Pickling Warning")
 11. PITA- instead of summary saying PITA may have failed, check manually, do a better job checking automatically
 
