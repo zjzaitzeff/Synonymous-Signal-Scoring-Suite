@@ -2,6 +2,7 @@
 use strict;
 use File::Basename;
 use Cwd 'abs_path';
+use File::Path qw(make_path);
 my $scriptDir = dirname(abs_path($0));
 
 require "$scriptDir/lib/load_args.pl";
@@ -39,13 +40,19 @@ if (length($prefix) == 0)
 {
    die ("Error: must specify a prefix for the output file(s) (-prefix)");
 }
+my $prefix_dir = ($prefix =~ /\/$/) ? $prefix : dirname($prefix);
+if (length($prefix_dir) > 0 and $prefix_dir ne "." and ! -d $prefix_dir)
+{
+   make_path($prefix_dir) or die ("Error: could not create prefix directory '$prefix_dir'");
+}
 
 my $pid = $$;
 my $gxp_header = "<?xml version=\"1.0\" encoding=\"iso-8859-1\"?>\n<GeneXPress>\n\n<TSCRawData>\nUID\tNAME\tGWEIGHT\tE1\nG2\tG2\t1\t1\n</TSCRawData>\n\n<GeneXPressAttributes>\n<Attributes Id=\"0\">\n<Attribute Name=\"g_module\" Id=\"0\" Value=\"1 2\">\n</Attribute>\n</Attributes>\n</GeneXPressAttributes>\n\n<GeneXPressObjects>\n<Objects Type=\"Genes\" URLPrefix=\"genome-www4.stanford.edu/cgi-bin/SGD/locus.pl?locus=\">\n<Gene Id=\"0\" ORF=\"G2\" Desc=\"G2\">\n<Attributes AttributesGroupId=\"0\" Type=\"Full\" Value=\"1\">\n</Attributes>\n</Gene>\n</Objects>\n<Objects Type=\"Experiments\">\n<Experiment Id=\"0\" name=\"E1\">\n</Experiment>\n</Objects>\n</GeneXPressObjects>\n<TSCHierarchyClusterData NumClusters=\"1\">\n<Root ClusterNum=\"0\" NumChildren=\"0\">\n</Root>\n</TSCHierarchyClusterData>\n";
 
 print STDERR "Calculating predictions...\n";
 
-my $runcmd = "${scriptDir}/lib/pita_run.pl -utr $utr_fn -mir $mir_fn -prefix ${prefix}_ " . 
+# Avoid writing core dumps when native PITA/ViennaRNA helpers abort.
+my $runcmd = "ulimit -c 0; ${scriptDir}/lib/pita_run.pl -utr $utr_fn -mir $mir_fn -prefix ${prefix}_ " . 
 	(length($upstream_fn) > 0 ? " -upstream $upstream_fn" : "") .
 	(length($flank_up) > 0 ? " -flank_up \"$flank_up\"" : "") .
 	(length($flank_down) > 0 ? " -flank_down \"$flank_down\"" : "") .
@@ -57,11 +64,23 @@ my $runcmd = "${scriptDir}/lib/pita_run.pl -utr $utr_fn -mir $mir_fn -prefix ${p
 #print STDERR "Running: $runcmd\n";
 
 system ($runcmd);
+if ($? != 0)
+{
+   die ("Error: pita_run.pl failed with exit status " . ($? >> 8) . "\n");
+}
 
 
 system "rm ${prefix}_ext_utr.stab; mv ${prefix}_pita_results.tab tmp_${pid}; head -n 1 tmp_${pid} | cut -f 1-5,8,10- > ${prefix}_pita_results.tab; cat tmp_${pid} | ${scriptDir}/lib/body.pl 2 -1 | tr -d '\r' | cut -f 1-8,10- | ${scriptDir}/lib/merge_columns.pl -1 4 -2 5 -d ':' | ${scriptDir}/lib/merge_columns.pl -1 4 -2 5 -d ':' | sed 's/Seed:Mismatchs:G:U/Seed/g' | sort -k 13n >> ${prefix}_pita_results.tab; rm tmp_${pid};";
+if ($? != 0)
+{
+   die ("Error: failed to format PITA site results\n");
+}
 
 system "cat ${prefix}_pita_results.tab | ${scriptDir}/lib/body.pl 2 -1 | cut -f 1,2,13 | ${scriptDir}/lib/modify_column.pl -c 2 -m '\"-1\"' | ${scriptDir}/lib/average_rows.pl -k 0,1 -losoe -n | ${scriptDir}/lib/cut.pl -f 2,3,1,4 | ${scriptDir}/lib/modify_column.pl -c 3 -m '\"-1\"' | ${scriptDir}/lib/modify_column.pl -c 3 -p 2 | sort -k 4n | ${scriptDir}/lib/cap.pl \"RefSeq,microRNA,Sites,Score\" > ${prefix}_pita_results_targets.tab";
+if ($? != 0)
+{
+   die ("Error: failed to format PITA target results\n");
+}
 
 print STDERR "Done.\n";
 
@@ -140,5 +159,3 @@ options:
 
     -loop <nums>:         Lengths for which a single loop in either the target or the microrna is allowed
                           Format of nums: <length>,<length>,... (default: none)
-
-

@@ -153,6 +153,10 @@ sub dsystem {
 
         if ($debug) { print STDERR "Executing $cmd\n"; }
         system ($cmd);
+        if ($? != 0)
+        {
+                die ("Command failed with exit status " . ($? >> 8) . ": $cmd\n");
+        }
         
 }
 

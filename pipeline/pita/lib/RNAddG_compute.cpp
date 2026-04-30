@@ -9,6 +9,8 @@
 #include <iterator>
 #include <algorithm>
 #include <stdlib.h>
+#include <stdexcept>
+#include <sys/wait.h>
 #include "../helper_string.h"
 
 using namespace std;
@@ -252,16 +254,25 @@ vector<string> getddG(vector<string> vIn, int downstream_rest, string prefix){
 
   //my @resArray = split (/\n/, `$cmd`);
   string result_of_cmd = GetStdoutFromCommand(cmd.str());
-  //If the result contains the text "cannot execute binary file", exit with an error message that RNAddG4 wasn't compiled correctly
-  if (result_of_cmd.find("cannot execute binary file") != string::npos) {
-      cerr << "ERROR: RNAddG4 executable could not be run. Please follow instructions to compile it correctly for your system.\n";
-      std::abort();
-  }
   vector<string> resArray = split(result_of_cmd, '\n');
+
+  if (resArray.size() != vIn.size()) {
+      cerr << "FATAL: RNAddG4 returned " << resArray.size()
+           << " result lines for " << vIn.size() << " targets.\n";
+      cerr << "Command: " << cmd.str() << "\n";
+      cerr << "RNAddG4 output:\n" << result_of_cmd << "\n";
+      exit(1);
+  }
 
   for(ii=0; ii<resArray.size(); ii++){
     string resline = resArray[ii];
     vector<string> ddG_values = split(resline, '\t');
+    if (ddG_values.size() < 7) {
+        cerr << "FATAL: RNAddG4 output line has too few tab fields.\n"
+             << "Need at least 7 fields (0..6), got " << ddG_values.size() << "\n"
+             << "Line: [" << resline << "]\n";
+        exit(1);
+    }
     vector<string> small = {ddG_values[6],ddG_values[3],ddG_values[4]};
     join_and_push(small, '\t', vOut);
   }
@@ -320,7 +331,16 @@ string GetStdoutFromCommand(string cmd) {
     while (!feof(stream))
     if(fgets(buffer, max_buffer, stream) != NULL)
        data.append(buffer);
-    pclose(stream);
+    int status = pclose(stream);
+    if (status == -1) {
+       throw runtime_error("failed to close command stream");
+    }
+    if (WIFEXITED(status) && WEXITSTATUS(status) != 0) {
+       cerr << "Command failed with exit status " << WEXITSTATUS(status) << ": " << cmd << "\n";
+    }
+    else if (WIFSIGNALED(status)) {
+       cerr << "Command failed with signal " << WTERMSIG(status) << ": " << cmd << "\n";
+    }
   }
 
   return data;
@@ -350,5 +370,3 @@ printf("    -no3max:             Do not compute 3' max value and ratio (saves ti
 printf("    -components <file>:  Print the components of the ddG calculation into the given file.\n");
 }
 //.............................................................................
-
-
