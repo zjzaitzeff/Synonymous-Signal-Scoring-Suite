@@ -129,7 +129,7 @@ echo ""
     fi
     printf 'Running miRanda prediction with command:'
     printf ' %q' "${miranda_cmd[@]}"
-    printf '\n'
+    printf '\n\n'
     "${miranda_cmd[@]}" > "${output}miRanda.log" 2>&1
 
     if [ $? -ne 0 ]; then
@@ -147,7 +147,7 @@ echo ""
     pita_cmd=("./pita/pita_prediction.pl" -utr "$mRNAFasta" -mir "$miRNAFasta" -prefix "$output")
     printf 'Running PITA prediction with command:'
     printf ' %q' "${pita_cmd[@]}"
-    printf '\n'
+    printf '\n\n'
     "${pita_cmd[@]}" > "${output}/pita.log" 2>&1
     if [ $? -ne 0 ]; then
         echo "Error: PITA prediction failed. See the log file: ${output}pita.log"
@@ -168,7 +168,7 @@ echo ""
     targetscan_cmd=(TargetScan/targetscan_70.pl "$miRNATargetScan" "$mRNATargetScan" "${output}targetscan_output.tsv")
     printf 'Running TargetScan prediction with command:'
     printf ' %q' "${targetscan_cmd[@]}"
-    printf '\n'
+    printf '\n\n'
     "${targetscan_cmd[@]}" > "${output}targetscan.log" 2>&1
     if [ $? -ne 0 ]; then
         echo "Error: TargetScan prediction failed. See the log file: ${output}targetscan.log"
