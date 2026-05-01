@@ -8,25 +8,25 @@ import sys
 
 import helper
 
-def read_vcf(vcf_file):
+def read_vcf(vcf_file, out_chrom_format="chr"):
     headers = []
     variants = {}
     with open(vcf_file, 'r') as f:
         for line in f:
             if line.startswith('#'):
                 if "contig" in line:
-                    # convert contig to chr format if needed
+                    # convert contigs to out_chrom_format format
                     chrom_start_index = line.find("ID=") + 3
                     chrom_end_index = line.find(",", chrom_start_index)
                     chrom = line[chrom_start_index:chrom_end_index]
-                    new_chrom = helper.convert_chrom_format(chrom, helper.get_chrom_format(chrom), "ncbi")
+                    new_chrom = helper.convert_chrom_format(chrom, helper.get_chrom_format(chrom), out_chrom_format)
                     line = line.replace(f"ID={chrom}", f"ID={new_chrom}")
                 headers.append(line)
                 continue
             items = line.strip().split('\t')
             chrom = items[0]
-            # convert chrom to chr format if needed
-            items[0] = helper.convert_chrom_format(chrom, helper.get_chrom_format(chrom), "ncbi")
+            # convert chrom to out_chrom_format format
+            items[0] = helper.convert_chrom_format(chrom, helper.get_chrom_format(chrom), out_chrom_format)
             pos = items[1]
             variants[(chrom, pos)] = '\t'.join(items) + '\n'
     return headers, variants
@@ -34,6 +34,8 @@ def read_vcf(vcf_file):
 if __name__ == "__main__":
     input_vcf = sys.argv[1]
     output_dir = sys.argv[2]
+    # supported formats: "chr", "single_letter", "ncbi"
+    out_chrom_format = sys.argv[3] if len(sys.argv) > 3 else "chr"
 
     inputs_valid = True
     if not os.path.isfile(input_vcf):
@@ -47,7 +49,7 @@ if __name__ == "__main__":
         sys.exit(1)
     
     # read in the VCF file
-    headers, variants = read_vcf(input_vcf)
+    headers, variants = read_vcf(input_vcf, out_chrom_format)
 
     num_vcfs_written = 0
     sub_dirs = sorted([d for d in os.listdir(output_dir) if os.path.isdir(os.path.join(output_dir, d))])
@@ -77,11 +79,10 @@ if __name__ == "__main__":
                 headers.insert(-1, f"##contig=<ID={chrom}>\n")
 
             # write out the single variant VCF file
-            variant_vcf_path = os.path.join(sub_dir_path, f"{sub_dir}.vcf")
+            variant_vcf_path = os.path.join(sub_dir_path, f"{sub_dir}-{out_chrom_format}.vcf")
             with open(variant_vcf_path, 'w') as outf:
                 outf.writelines(headers)
                 outf.write(variants[(chrom, pos)])
-            # print(f"Wrote single variant VCF: {variant_vcf_path}")
             num_vcfs_written += 1
     
-    print(f"Wrote {num_vcfs_written} single variant VCF file(s).")
+    print(f"Wrote {num_vcfs_written} '{out_chrom_format}'-formated single variant VCF file(s).")

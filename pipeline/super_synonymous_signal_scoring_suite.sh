@@ -125,7 +125,9 @@ printf '%q ' "${vcf2fasta_cmd[@]}"
 echo
 "${vcf2fasta_cmd[@]}"
 echo ""
-python prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER"
+python prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER" "ncbi"
+python prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER" "chr"
+echo ""
 
 # generate a SpliceAI annotation file if not using default GFF, putting it in the INPUTS_FOLDER
 SPLICEAI_ANNOTATION="$GFF"

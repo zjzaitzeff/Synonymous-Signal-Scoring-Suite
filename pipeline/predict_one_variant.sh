@@ -36,7 +36,8 @@ mkdir -p $OUTPUT_DIR
 echo "Running pipeline for: $INPUT_DIR"
 
 dirname=${INPUT_DIR##*/}
-single_var_vcf_file="${INPUT_DIR}/${dirname}.vcf"
+single_var_vcf_file_chr="${INPUT_DIR}/${dirname}-chr.vcf"
+single_var_vcf_file_ncbi="${INPUT_DIR}/${dirname}-ncbi.vcf"
 SPLICEAI_ANNOTATION_OUTPUT_DIR="$(dirname "$INPUT_DIR")"
 # get mRNA files that start with mRNA OR transcript
 shopt -s nullglob
@@ -74,14 +75,14 @@ if [[ "$mRNA_file_found" == "True" ]]; then
     fi
 fi
 
-echo -e "\nsingle variant vcf file path: '$single_var_vcf_file'"
+echo -e "\nsingle variant vcf file paths:\n\t'$single_var_vcf_file_ncbi'\n\t'$single_var_vcf_file_chr'"
 echo "mRNA file path: '$mRNA_seq_file'"
 echo "CDS file path: '$CDS_seq_file'"
 echo "Script dir: '$SCRIPT_DIR'"
 
-# copy the single variant VCF to the output directory
-cp "$single_var_vcf_file" "$OUTPUT_DIR/"
-single_var_vcf_file="$OUTPUT_DIR/$(basename "$single_var_vcf_file")"
+# copy the chr single variant VCF to the output directory
+cp "$single_var_vcf_file_chr" "$OUTPUT_DIR/"
+single_var_vcf_file_chr="$OUTPUT_DIR/$(basename "$single_var_vcf_file_chr")"
 
 # single_var_vcf_file scripts
 echo -e "\nStarting splice site prediction with SpliceAI"
@@ -89,10 +90,7 @@ echo -e "\nStarting splice site prediction with SpliceAI"
     start_spliceai=$(date +%s)
     spliceai_log="${OUTPUT_DIR}/log_SpliceAI.log"
     spliceai_gff="$SPLICEAI_ANNOTATION"
-    if [ "$spliceai_gff" = "ref/hg38.ncbiRefSeq.gtf" ]; then
-        spliceai_gff="grch38"
-    fi
-    bash spliceai/spliceai_snp.sh "$single_var_vcf_file" "$OUTPUT_DIR/PLX_spliceai_output.vcf" "$REF_FASTA" "$spliceai_gff" "$SPLICEAI_ANNOTATION_OUTPUT_DIR" > "$spliceai_log" 2>&1
+    bash spliceai/spliceai_snp.sh "$single_var_vcf_file_ncbi" "$OUTPUT_DIR/PLX_spliceai_output.vcf" "$REF_FASTA" "$spliceai_gff" "$SPLICEAI_ANNOTATION_OUTPUT_DIR" > "$spliceai_log" 2>&1
 
     if [ $? -ne 0 ]; then
         echo "Error: SpliceAI prediction failed. See the log file: $spliceai_log" | tee -a "$spliceai_log"
@@ -110,7 +108,7 @@ if [[ "$USE_ENFORMER" =~ ^[Tt]rue$ ]]; then
     (
         start_tfbs=$(date +%s)
         tfbs_log="${OUTPUT_DIR}/log_TFBS.log"
-        python enformer/enformer_predict.py "$single_var_vcf_file" "$OUTPUT_DIR/PLX_enformer.tsv" > "$tfbs_log" 2>&1
+        python enformer/enformer_predict.py "$single_var_vcf_file_chr" "$OUTPUT_DIR/PLX_enformer.tsv" > "$tfbs_log" 2>&1
         if [ $? -ne 0 ]; then
             echo "Error: TFBS prediction failed. See the log file: $tfbs_log" | tee -a "$tfbs_log"
             exit 1

@@ -277,7 +277,7 @@ if __name__ == '__main__':
 
     variant_id = folder_input.rstrip('/').split('/')[-1]
     # get variant info from single variant VCF
-    vcf_path = os.path.join(folder_input, f"{variant_id}.vcf")
+    vcf_path = os.path.join(folder_input, f"{variant_id}-chr.vcf")
     chrom, pos, rsID, ref, alt, info = get_variant_info(vcf_path)
 
     # get significance from clinvar
