@@ -45,7 +45,7 @@
 	2. What do we do about the miRNA motif file?
 10. Revisit pickling error for Enformer model parameters (see Codex description under the heading "Enformer Model Pickling Warning")
 11. PITA- instead of summary saying PITA may have failed, check manually, do a better job checking automatically
-12. Organize logs and outputs better in output directory (subfolders?)
+12. Organize outputs and intermediates better in output directory (subfolders?)
 13. Have main pipeline auto download default ref files if not found
 
 # NOTES FOR THE PROGRAMMERS TO BE MOVED TO THE PAPER

@@ -37,7 +37,9 @@ if [ "${output: -1}" != "/" ]; then
     output="${output}/"
 fi
 # make the output directory
-mkdir -p $output
+mkdir -p "$output"
+log_dir="${output}logs/"
+mkdir -p "$log_dir"
 
 ####################################################################################################
 # make sure miRNA and mRNA files exist in both TargetScan and FASTA formats
@@ -130,10 +132,10 @@ echo ""
     printf 'Running miRanda prediction with command:'
     printf ' %q' "${miranda_cmd[@]}"
     printf '\n\n'
-    "${miranda_cmd[@]}" > "${output}miRanda.log" 2>&1
+    "${miranda_cmd[@]}" > "${log_dir}miRanda.log" 2>&1
 
     if [ $? -ne 0 ]; then
-        echo "Error: miRanda prediction failed. See the log file: ${output}miRanda.log"
+        echo "Error: miRanda prediction failed. See the log file: ${log_dir}miRanda.log"
         exit 1
     else
         end_miranda=$(date +%s)
@@ -148,9 +150,9 @@ echo ""
     printf 'Running PITA prediction with command:'
     printf ' %q' "${pita_cmd[@]}"
     printf '\n\n'
-    "${pita_cmd[@]}" > "${output}/pita.log" 2>&1
+    "${pita_cmd[@]}" > "${log_dir}pita.log" 2>&1
     if [ $? -ne 0 ]; then
-        echo "Error: PITA prediction failed. See the log file: ${output}pita.log"
+        echo "Error: PITA prediction failed. See the log file: ${log_dir}pita.log"
         exit 1
     else
         end_pita=$(date +%s)
@@ -169,9 +171,9 @@ echo ""
     printf 'Running TargetScan prediction with command:'
     printf ' %q' "${targetscan_cmd[@]}"
     printf '\n\n'
-    "${targetscan_cmd[@]}" > "${output}targetscan.log" 2>&1
+    "${targetscan_cmd[@]}" > "${log_dir}targetscan.log" 2>&1
     if [ $? -ne 0 ]; then
-        echo "Error: TargetScan prediction failed. See the log file: ${output}targetscan.log"
+        echo "Error: TargetScan prediction failed. See the log file: ${log_dir}targetscan.log"
         exit 1
     else
         end_targetscan=$(date +%s)

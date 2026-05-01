@@ -331,7 +331,7 @@ if __name__ == '__main__':
             print(f'{filename} could not be interpreted correctly')
     
     if codon_eff_summary == "NA" or extramp_summary == "NA":
-        codon_eff_log = os.path.join(folder_input, "log_codon_efficiency.log")
+        codon_eff_log = os.path.join(folder_input, "logs", "log_codon_efficiency.log")
         if os.path.isfile(codon_eff_log):
             with open(codon_eff_log, 'r') as logf:
                 log_contents = logf.read()

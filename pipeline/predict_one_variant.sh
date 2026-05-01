@@ -31,7 +31,9 @@ OUTPUT_DIR="${OUTPUT_DIR%/}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-mkdir -p $OUTPUT_DIR
+mkdir -p "$OUTPUT_DIR"
+LOG_DIR="$OUTPUT_DIR/logs"
+mkdir -p "$LOG_DIR"
 
 echo "Running pipeline for: $INPUT_DIR"
 
@@ -88,7 +90,7 @@ single_var_vcf_file_chr="$OUTPUT_DIR/$(basename "$single_var_vcf_file_chr")"
 echo -e "\nStarting splice site prediction with SpliceAI"
 (
     start_spliceai=$(date +%s)
-    spliceai_log="${OUTPUT_DIR}/log_SpliceAI.log"
+    spliceai_log="${LOG_DIR}/log_SpliceAI.log"
     spliceai_gff="$SPLICEAI_ANNOTATION"
     bash spliceai/spliceai_snp.sh "$single_var_vcf_file_ncbi" "$OUTPUT_DIR/PLX_spliceai_output.vcf" "$REF_FASTA" "$spliceai_gff" "$SPLICEAI_ANNOTATION_OUTPUT_DIR" > "$spliceai_log" 2>&1
 
@@ -107,7 +109,7 @@ if [[ "$USE_ENFORMER" =~ ^[Tt]rue$ ]]; then
     echo -e "Starting TFBS prediction with Enformer"
     (
         start_tfbs=$(date +%s)
-        tfbs_log="${OUTPUT_DIR}/log_TFBS.log"
+        tfbs_log="${LOG_DIR}/log_TFBS.log"
         python enformer/enformer_predict.py "$single_var_vcf_file_chr" "$OUTPUT_DIR/PLX_enformer.tsv" > "$tfbs_log" 2>&1
         if [ $? -ne 0 ]; then
             echo "Error: TFBS prediction failed. See the log file: $tfbs_log" | tee -a "$tfbs_log"
@@ -128,7 +130,7 @@ if [[ "$mRNA_file_found" == "True" ]]; then
     (
         start_mirna=$(date +%s)
         # TODO make the convertMRNAFASTATargetScan.py and convertMiRNAFASTATargetScan.py scripts the same file
-        mirna_log="${OUTPUT_DIR}/log_miRNA.log"
+        mirna_log="${LOG_DIR}/log_miRNA.log"
         bash run_miRNA_prediction.sh "$MOTIF_FILE" "$mRNA_seq_file" "$OUTPUT_DIR" > "$mirna_log" 2>&1
         if [ $? -ne 0 ]; then
             echo "Error: miRNA prediction failed. See the log file: $mirna_log" | tee -a "$mirna_log"
@@ -143,7 +145,7 @@ if [[ "$mRNA_file_found" == "True" ]]; then
     echo -e "Starting mRNA secondary structure prediction with ViennaRNA"
     (
         start_mrna_structure=$(date +%s)
-        mrna_structure_log="${OUTPUT_DIR}/log_mrna_structure.log"
+        mrna_structure_log="${LOG_DIR}/log_mrna_structure.log"
         bash run_vienna.sh "$mRNA_seq_file" "$OUTPUT_DIR" > "$mrna_structure_log" 2>&1
         if [ $? -ne 0 ]; then
             echo "Error: mRNA secondary structure prediction failed. See the log file: $mrna_structure_log"  | tee -a "$mrna_structure_log"
@@ -164,7 +166,7 @@ if [[ "$cds_file_found" == "True" ]]; then
     echo -e "Starting codon efficiency predictions"
     (
         start_codon_efficiency=$(date +%s)
-        codon_efficiency_log="${OUTPUT_DIR}/log_codon_efficiency.log"
+        codon_efficiency_log="${LOG_DIR}/log_codon_efficiency.log"
         echo "Predicting codon efficiency" > "$codon_efficiency_log" 2>&1
         # check if the CDS file exists
         if [ ! -f "$CDS_seq_file" ]; then
