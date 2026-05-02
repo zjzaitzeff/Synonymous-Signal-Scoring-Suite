@@ -3,7 +3,6 @@ output=$2
 GENOME=$3
 ANNOTATION="${4:-grch38}"
 ANNOTATION_OUTPUT_DIR="${5:-}"
-#ANNOTATION="/home/zzaitzef/groups/fslg_RidgeLab/nobackup/archive/synonymousEffectsPipeline/sandbox/pipeline/snake_data/cleaned_annotation.gff"
 
 # possible places where spliceai can be
 ENV_PATH="syn_var_env/bin/spliceai"
