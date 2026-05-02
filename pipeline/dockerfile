@@ -1,41 +1,14 @@
 FROM ubuntu:22.04
 
-# -----------------------------
 # 1. System dependencies
-# -----------------------------
-# RUN apt-get update && apt-get install -y \
-#     ca-certificates \
-#     wget bzip2 bash \
-#     build-essential gcc g++ make \
-#     zlib1g-dev libbz2-dev liblzma-dev \
-#     libglib2.0-0 libsm6 libxext6 libxrender1 \
-#     tabix bc \
-#     && update-ca-certificates \
-#     && rm -rf /var/lib/apt/lists/*
 RUN apt-get update && apt-get install -y \
-    build-essential \
-    libc6-dev \
-    gcc \
-    g++ \
-    make \
-    zlib1g-dev \
-    libbz2-dev \
-    liblzma-dev \
-    libglib2.0-0 \
-    libsm6 \
-    libxext6 \
-    libxrender1 \
-    tabix \
-    bc \
-    ca-certificates \
-    wget \
-    bzip2 \
-    bash \
+    build-essential libc6-dev gcc g++ make \
+    zlib1g-dev libbz2-dev liblzma-dev \
+    libglib2.0-0 libsm6 libxext6 libxrender1 \
+    tabix bc ca-certificates wget bzip2 bash \
     && rm -rf /var/lib/apt/lists/*
 
-# -----------------------------
-# 2. Install Miniconda
-# -----------------------------
+# 2. Install Miniconda & Mamba
 ARG TARGETARCH
 RUN set -eux; \
     case "$TARGETARCH" in \
@@ -43,129 +16,59 @@ RUN set -eux; \
         arm64) MINICONDA=Miniconda3-latest-Linux-aarch64.sh ;; \
         *) echo "Unsupported architecture: $TARGETARCH" && exit 1 ;; \
     esac && \
-    wget --no-check-certificate \
-    "https://repo.anaconda.com/miniconda/${MINICONDA}" \
-    -O miniconda.sh && \
+    wget --no-check-certificate "https://repo.anaconda.com/miniconda/${MINICONDA}" -O miniconda.sh && \
     bash miniconda.sh -b -p /opt/conda && \
     rm miniconda.sh
 
 ENV PATH="/opt/conda/bin:${PATH}"
 
-# Accept Conda TOS non-interactively
-RUN conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main && \
-    conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
+# 3. Create environment from environment.yml
+# We copy ONLY the yaml first to leverage Docker caching
+COPY environment.yml /tmp/environment.yml
+RUN conda tos accept --channel https://repo.anaconda.com/pkgs/main && \
+    conda tos accept --channel https://repo.anaconda.com/pkgs/r && \
+    conda install -y -n base -c conda-forge mamba && \
+    mamba env create -f /tmp/environment.yml && \
+    conda clean -afy
 
-# -----------------------------
-# 3. Create conda environment
-# -----------------------------
-
-RUN conda create -y -n vienna_env \
-    -c conda-forge \
-    -c bioconda \
-    python=3.10 \
-    "numpy<2" \
-    setuptools \
-    bcftools \
-    htslib \
-    viennarna \
-    miranda \
-    pysam \
-    && conda clean -afy
-
-# -----------------------------
-# 4. Shell + environment + Compiler Symlinks
-# -----------------------------
+# 4. Set Environment Paths
+ENV CONDA_DEFAULT_ENV=synonymous-effects
+ENV PATH="/opt/conda/envs/synonymous-effects/bin:${PATH}"
 SHELL ["bash", "-c"]
-ENV CONDA_DEFAULT_ENV=vienna_env
-ENV PATH="/opt/conda/envs/vienna_env/bin:${PATH}"
 
-# Create symlinks so Perl find the "Conda" compiler name but uses system gcc
-# RUN ln -s /usr/bin/gcc /usr/bin/x86_64-conda-linux-gnu-gcc && \
-#     ln -s /usr/bin/g++ /usr/bin/x86_64-conda-linux-gnu-g++ && \
-#     ln -s /usr/include/locale.h /usr/include/xlocale.h
-
-# -----------------------------
-# 5. Copy pipeline
-# -----------------------------
+# 5. Copy Pipeline & Compile Vienna 1.6 (Old version for PITA)
 WORKDIR /pipeline
 COPY . /pipeline/
 
-# -----------------------------
-# 6. COMPILATION: ViennaRNA 1.6 & PITA
-# -----------------------------
-
-# Build ViennaRNA 1.6
+# Build ViennaRNA 1.6 logic
 WORKDIR /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6
-# RUN chmod +x configure && \
-#     # We export include paths so the compiler finds system headers (string.h, etc.)
-#     export C_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
-#     export CPLUS_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
-#     ./configure CFLAGS="-std=gnu89 -g -O2 -fPIC -fcommon" && \
-#     make
 RUN chmod +x configure && \
-    PATH=/usr/bin:/bin:/usr/sbin:/sbin ./configure \
-    --without-perl \
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin ./configure --without-perl \
     CFLAGS="-std=gnu89 -g -O2 -fPIC -fcommon" \
     CXXFLAGS="-std=c++03 -g -O2 -fPIC -include cstdio -include cstring" && \
-    # The "Secret Sauce": Fix the specific man page that keeps failing
     touch RNAforester/man/RNAforester.1 && \
     PATH=/usr/bin:/bin:/usr/sbin:/sbin make
 
-# Compile RNAddG4
+# 6. RNAddG4 and RNAddG_compute Compilation
 WORKDIR /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs
-RUN export C_INCLUDE_PATH=/usr/include:/usr/include/x86_64-linux-gnu && \
-    gcc -DHAVE_CONFIG_H -I. -I. -I.. -I../H -std=gnu89 -g -O2 -fPIC \
+RUN gcc -DHAVE_CONFIG_H -I. -I. -I.. -I../H -std=gnu89 -g -O2 -fPIC \
     -MT RNAddG4.o -MD -MP -MF ".deps/RNAddG4.Po" -c -o RNAddG4.o RNAddG4.c && \
     gcc -std=gnu89 -g -O2 -fPIC -o RNAddG4 RNAddG4.o ../lib/libRNA.a -lm
 
-# Compile RNAddG_compute
 WORKDIR /pipeline/pita/lib
 RUN g++ -std=c++11 RNAddG_compute.cpp -o RNAddG_compute_CPP
 
-# -----------------------------
-# 7. Fix line endings + permissions
-# -----------------------------
+# 7. Finalize permissions
 WORKDIR /pipeline
 RUN find /pipeline -type f -name "*.sh" -exec sed -i 's/\r$//' {} \; && \
-    chmod +x \
-    /pipeline/*.sh \
+    chmod +x /pipeline/*.sh \
     /pipeline/miRanda/miranda \
-    /pipeline/TargetScan/targetscan_70.pl \
-    /pipeline/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAddG4 \
-    /pipeline/lib/RNAddG_compute_CPP || true
+    /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAddG4 \
+    /pipeline/pita/lib/RNAddG_compute_CPP \
+    /pipeline/super_synonymous_signal_scoring_suite.sh
 
-# -----------------------------
-# 7. Python dependencies (inside conda env)
-# -----------------------------
-# RUN /opt/conda/bin/conda run -n vienna_env \
-#     pip install --no-cache-dir --upgrade pip setuptools==69.5.1 && \
-#     /opt/conda/bin/conda run -n vienna_env \
-#     pip install --no-cache-dir \
-#     scipy spliceai docopt selene-sdk \
-#     torch torchvision pandas tqdm six \
-#     tensorflow tensorflow_hub \
-#     kipoiseq pyfaidx \
-#     matplotlib seaborn joblib scikit-learn 
-
-
-# Then install remaining python packages with pip
-RUN /opt/conda/bin/conda run -n vienna_env \
-    pip install --no-cache-dir --upgrade pip setuptools==69.5.1 && \
-    /opt/conda/bin/conda run -n vienna_env \
-    pip install --no-cache-dir \
-    scipy spliceai docopt selene-sdk \
-    torch torchvision pandas tqdm six \
-    tensorflow tensorflow_hub \
-    kipoiseq pyfaidx \
-    matplotlib seaborn joblib scikit-learn
-# -----------------------------
-# 8. Default entrypoint
-# -----------------------------
-RUN chmod +x /pipeline/super_synonymous_signal_scoring_suite.sh
-
-ENTRYPOINT ["/opt/conda/bin/conda","run", "--no-capture-output", "-n", "vienna_env", "bash", "/pipeline/super_synonymous_signal_scoring_suite.sh"]
-CMD []
-
+# 8. Entrypoint
+ENTRYPOINT ["/opt/conda/bin/conda", "run", "--no-capture-output", "-n", "synonymous-effects", "bash", "/pipeline/super_synonymous_signal_scoring_suite.sh"]
 
 
 #docker run --rm -v $(pwd)/../inputs_test:/app/inputs_test -v $(pwd)/../output_vienna:/app/output_vienna vienna /app/inputs_test/CDS-NP_056480.1-12-53315126-MANE.fa /app/output_vienna
@@ -175,22 +78,7 @@ CMD []
 #build:
     #docker build -t pipeline_snv .
 #test input:
-# docker run --rm \
-# -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/spliceai/hg38.fa" \
-# -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" \
-# -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/more_testing:/pipeline/more_testing \
-# pipeline_snv_2 \
-# /pipeline/more_testing/more_testing.vcf \
-# /pipeline/more_testing
-
-# docker run --rm \
-# -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/spliceai/hg38.fa" \
-# -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" \
-# -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/ten_syn_var:/pipeline/ten_syn_var \
-# pipeline_snv \
-# /pipeline/ten_syn_var/ten_syn_var.vcf \
-# /pipeline/ten_syn_var
 
 # don't forget that you have to mount these two files
 #-v $(pwd)/hg38.fa:/pipeline/spliceai/hg38.fa -v $(pwd)/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai
-# docker run --rm -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/enformer/model/variables:/pipeline/enformer/model/variables" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/ref/GCF_000001405.40_genomic.gff:/pipeline/ref/GCF_000001405.40_genomic.gff" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna:/pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/spliceai/hg38.fa" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/more_testing:/pipeline/more_testing pipeline_snv /pipeline/more_testing/more_testing.vcf /pipeline/more_testing
+#docker run --rm -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/enformer/model/variables:/pipeline/enformer/model/variables" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/ref/GCF_000001405.40_genomic.gff:/pipeline/ref/GCF_000001405.40_genomic.gff" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna:/pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/spliceai/hg38.fa" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/more_testing:/pipeline/more_testing pipeline_snv -i /pipeline/more_testing/more_testing.vcf -o /pipeline/more_testing
