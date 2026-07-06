@@ -1,6 +1,6 @@
 #!/bin/bash
 #supposedly the code below fixes spliceai
-source syn_var_env/bin/activate
+# source syn_var_env/bin/activate
 export CUDA_VISIBLE_DEVICES=""
 #bash predict_one_variant.sh /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/inputs_test /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/outputs_test ref/miR_Family_Info_Human.fa 500
 

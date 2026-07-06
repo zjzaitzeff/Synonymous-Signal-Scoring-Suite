@@ -182,7 +182,7 @@ def summarize_vienna(file_path):
         CFEED = alt_line_items[8]
         MEAD = alt_line_items[9]
         EFEED = alt_line_items[10]
-        return f"ΔMFE={delta_MFE}|ΔEFE={delta_EFE}|ΔCFE={delta_CFE}|ΔCDE={delta_CDE}|ΔMEAFE={delta_MEAFE}|ΔEND={delta_END}|MFEED={MFEED}|CFEED={CFEED}|MEAD={MEAD}|EFEED={EFEED}"
+        return f"deltaMFE={delta_MFE}|deltaEFE={delta_EFE}|deltaCFE={delta_CFE}|deltaCDE={delta_CDE}|deltaMEAFE={delta_MEAFE}|deltaEND={delta_END}|MFEED={MFEED}|CFEED={CFEED}|MEAD={MEAD}|EFEED={EFEED}"
         
     return 'Check manually'
 

@@ -145,8 +145,7 @@ def plot_vienna_histograms(delta_mfes, delta_efes, delta_cfes, delta_cdes, delta
     plot_histogram(efeeds, 'Distribution of EFEED Values', 'EFEED (kcal/mol)', 'Number of Variants', 'efeed_distribution.png')
 
 if __name__ == "__main__":
-    # input_file = sys.argv[1]
-    input_file = "outputs_jag1/master_summary.tsv"
+    input_file = sys.argv[1]
 
     variant_to_data = read_file(input_file)
 

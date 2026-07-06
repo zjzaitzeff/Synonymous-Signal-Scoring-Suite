@@ -2,16 +2,9 @@ import sys
 from pathlib import Path
 
 if __name__ == "__main__":
-    # TODO make clinvar optional, especially when the species is not human
-    # input_folder = "./outputs"
-    # output = "./outputs/master_summary_v3.tsv"
 
     input_folder = sys.argv[1].rstrip("/")
     output = sys.argv[2]
-
-    # # TODO remove
-    # input_folder = "./outputs_jag1"
-    # output = "./outputs_jag1/master_summary.tsv"
 
     summary_files = list(Path(input_folder).glob("*/summary.tsv"))
     summary_paths = [str(f) for f in summary_files]

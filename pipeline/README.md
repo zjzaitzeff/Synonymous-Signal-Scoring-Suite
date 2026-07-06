@@ -24,17 +24,17 @@
             1. If user intentionally uses "" for feat, select all features instead of defaulting to "gene"
             2. Fix print statements that write out lists that previously weren't lists
             3. Add ability to put all sequence pairs in the same file
-    2. master_summary.py
-        1. Use sys.argv instead
+    2. master_summary.py 
+        1. Use sys.argv instead x
         2. Find a better fix for when GFF and input VCF genes are not the same
     3. analyze_master_summary.py
-        1. Use sys.argv instead
+        1. Use sys.argv instead x
         2. Need to explain my cutoffs:
             1. codon_efficiency (+-0.5)
             2. vienna (outliers)- need outliers for non-GWAS SNPs for this to be better
     4. write_summary.py
-        1. Rename functions
-        2. Print "delta" instead of the delta sign since the sign can break some text editors
+        1. Rename functions x
+        2. Print "delta" instead of the delta sign since the sign can break some text editors x
         3. Reorganize functions
         4. Revisit the PLX mechanic
         5. "Hardcode" the paths to output files instead of using a for loop
