@@ -4,7 +4,7 @@ Congratulations! You downloaded this off the github. Currently PITA, and Sei do 
 
 DOCKER SETUP
 ------------------------------------
-In order to run this pipeline you must have docker desktop installed and running on your computer.
+In order to run this pipeline locally you must have docker desktop installed and running on your computer.
 You can find information on how to install docker here: https://www.docker.com/products/docker-desktop/
 ------------------------------------
 
