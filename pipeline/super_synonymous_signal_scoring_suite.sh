@@ -19,7 +19,7 @@
 # bash super_synonymous_signal_scoring_suite.sh -i inputs/one_syn_var.vcf -o one_var_output -s True
 # bash super_synonymous_signal_scoring_suite.sh -i inputs/ten_syn_var.vcf -o ten_var_outputs
 # Snake:
-# bash bash super_synonymous_signal_scoring_suite.sh -i inputs/snake/Extracted_SNPs_for_Matt.recode.vcf -o outputs_snake -m ref/snake/snake_motif_file.txt -g ref/snake/genomic.gff -w ref/snake/GCF_009769535.1_rThaEle1.pri_genomic.fna -e ref/snake/snake_codon_eff.csv -s True -x False
+# bash super_synonymous_signal_scoring_suite.sh -i inputs/snake/Extracted_SNPs_for_Matt.recode.vcf -o outputs_snake -m ref/snake/snake_motif_file.txt -g ref/snake/genomic.gff -w ref/snake/GCF_009769535.1_rThaEle1.pri_genomic.fna -e ref/snake/snake_codon_eff.csv -s True -x False
 # bash predict_one_variant.sh outputs_snake/inputs/NDUFB6-NC_045543.1-60321940 outputs_snake/NDUFB6-NC_045543.1-60321940 ref/snake/snake_motif_file.txt 500 ref/snake/GCF_009769535.1_rThaEle1.pri_genomic.fna ref/snake/genomic.gff ref/snake/snake_codon_eff.csv '' ''
 
 # parse arguments
