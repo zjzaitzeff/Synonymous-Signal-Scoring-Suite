@@ -2,7 +2,7 @@ name: synonymous-effects
 channels:
   - conda-forge
   - bioconda
-  - defaults
+  - nodefaults
 dependencies:
   - python=3.12.2
   - pip

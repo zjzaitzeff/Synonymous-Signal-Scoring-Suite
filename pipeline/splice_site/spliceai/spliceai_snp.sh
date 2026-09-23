@@ -29,7 +29,7 @@ fi
 ####################################################################################################
 # Logic to find/generate the SpliceAI annotation file
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ANNOTATION_GENERATOR="$SCRIPT_DIR/../create_spliceai_annonation_from_gff.py"
+ANNOTATION_GENERATOR="$SCRIPT_DIR/create_spliceai_annonation_from_gff.py"
 
 infer_annotation_output_dir() {
     local input_dir input_parent output_dir output_parent
@@ -54,8 +54,8 @@ annotation_name="$(basename "$ANNOTATION")"
 annotation_name_lower="$(printf '%s' "$annotation_name" | tr '[:upper:]' '[:lower:]')"
 
 case "$annotation_name_lower" in
-    gcf_000001405.40_genomic.gff)
-        ANNOTATION="spliceai/annotations/GCF_000001405.40.txt"
+        gcf_000001405.40_genomic.gff)
+        ANNOTATION="$SCRIPT_DIR/annotations/GCF_000001405.40.txt"
         ;;
     *.gtf|*.gff|*.gff3)
         if [[ -z "$ANNOTATION_OUTPUT_DIR" ]]; then

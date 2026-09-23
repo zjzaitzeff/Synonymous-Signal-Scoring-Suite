@@ -136,7 +136,7 @@ spliceai_annotation_name_lower="$(printf '%s' "$spliceai_annotation_name" | tr '
 
 case "$spliceai_annotation_name_lower" in
     gcf_000001405.40_genomic.gff)
-        SPLICEAI_ANNOTATION="spliceai/annotations/GCF_000001405.40.txt"
+        SPLICEAI_ANNOTATION="splice_site/spliceai/annotations/GCF_000001405.40.txt"
         ;;
     *.gtf|*.gff|*.gff3)
         annotation_base="${spliceai_annotation_name%.*}"

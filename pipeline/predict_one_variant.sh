@@ -92,7 +92,7 @@ echo -e "\nStarting splice site prediction with SpliceAI"
     start_spliceai=$(date +%s)
     spliceai_log="${LOG_DIR}/log_SpliceAI.log"
     spliceai_gff="$SPLICEAI_ANNOTATION"
-    bash spliceai/spliceai_snp.sh "$single_var_vcf_file_ncbi" "$OUTPUT_DIR/PLX_spliceai_output.vcf" "$REF_FASTA" "$spliceai_gff" "$SPLICEAI_ANNOTATION_OUTPUT_DIR" > "$spliceai_log" 2>&1
+    bash splice_site/spliceai/spliceai_snp.sh "$single_var_vcf_file_ncbi" "$OUTPUT_DIR/PLX_spliceai_output.vcf" "$REF_FASTA" "$spliceai_gff" "$SPLICEAI_ANNOTATION_OUTPUT_DIR" > "$spliceai_log" 2>&1
 
     if [ $? -ne 0 ]; then
         echo "Error: SpliceAI prediction failed. See the log file: $spliceai_log" | tee -a "$spliceai_log"
