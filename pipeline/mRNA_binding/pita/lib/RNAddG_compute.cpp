@@ -15,8 +15,8 @@
 
 using namespace std;
 
-char const* const RNAHYBRID_EXE_DIR = "pita/Bin/RNAHybrid/RNAhybrid-2.1/src";
-char const* const RNAddG_EXE_DIR  = "pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs";
+char const* const RNAHYBRID_EXE_DIR = "mRNA_binding/pita/Bin/RNAHybrid/RNAhybrid-2.1/src";
+char const* const RNAddG_EXE_DIR  = "mRNA_binding/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs";
 
 //#############################################################################
 vector<string> extract_sequence(int start, int end, int us, int ds, string sequence);
