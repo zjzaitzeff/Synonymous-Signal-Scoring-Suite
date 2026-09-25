@@ -93,7 +93,7 @@ hg38.fa.fai
 /pipeline/old
 /pipeline/backup
 /pipeline/inputs
-/pipeline/Vienna
+/pipeline/mRNA_secondary_structure/Vienna
 /tfbs
 /sei
 /splice
@@ -120,3 +120,4 @@ hg38.fa.fai
 /more_testing/
 /more_testing2/
 /snake/
+pipeline/tfbs_binding/enformer/model/variables/variables.data-00000-of-00001 

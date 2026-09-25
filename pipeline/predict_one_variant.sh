@@ -146,7 +146,7 @@ if [[ "$mRNA_file_found" == "True" ]]; then
     (
         start_mrna_structure=$(date +%s)
         mrna_structure_log="${LOG_DIR}/log_mrna_structure.log"
-        bash run_vienna.sh "$mRNA_seq_file" "$OUTPUT_DIR" > "$mrna_structure_log" 2>&1
+        bash mRNA_secondary_structure/run_vienna.sh "$mRNA_seq_file" "$OUTPUT_DIR" > "$mrna_structure_log" 2>&1
         if [ $? -ne 0 ]; then
             echo "Error: mRNA secondary structure prediction failed. See the log file: $mrna_structure_log"  | tee -a "$mrna_structure_log"
             exit 1
