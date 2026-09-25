@@ -110,7 +110,7 @@ if [[ "$USE_ENFORMER" =~ ^[Tt]rue$ ]]; then
     (
         start_tfbs=$(date +%s)
         tfbs_log="${LOG_DIR}/log_TFBS.log"
-        python enformer/enformer_predict.py "$single_var_vcf_file_chr" "$OUTPUT_DIR/PLX_enformer.tsv" > "$tfbs_log" 2>&1
+        python tfbs_binding/enformer/enformer_predict.py "$single_var_vcf_file_chr" "$OUTPUT_DIR/PLX_enformer.tsv" > "$tfbs_log" 2>&1
         if [ $? -ne 0 ]; then
             echo "Error: TFBS prediction failed. See the log file: $tfbs_log" | tee -a "$tfbs_log"
             exit 1
