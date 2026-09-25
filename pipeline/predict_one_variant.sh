@@ -174,13 +174,13 @@ if [[ "$cds_file_found" == "True" ]]; then
             exit 1
         fi
 
-        python find_codon_efficiency.py "$CDS_seq_file" "$OUTPUT_DIR" "$EFF_FILE" >> "$codon_efficiency_log" 2>&1
+        python codon_efficiency_ramp_presence/find_codon_efficiency.py "$CDS_seq_file" "$OUTPUT_DIR" "$EFF_FILE" >> "$codon_efficiency_log" 2>&1
         if [ $? -ne 0 ]; then
             echo "Error: Codon efficiency prediction failed. See the log file: $codon_efficiency_log" | tee -a "$codon_efficiency_log"
         fi
 
         echo "" >> "$codon_efficiency_log" 2>&1
-        python ExtRamp.py -v -i "$CDS_seq_file" -o "$OUTPUT_DIR/PLX_extramp.fasta" -a "$EFF_FILE" >> "$codon_efficiency_log" 2>&1
+        python codon_efficiency_ramp_presence/ExtRamp.py -v -i "$CDS_seq_file" -o "$OUTPUT_DIR/PLX_extramp.fasta" -a "$EFF_FILE" >> "$codon_efficiency_log" 2>&1
         if [ $? -ne 0 ]; then
             echo "Error: ExtRamp prediction failed. See the log file: $codon_efficiency_log" | tee -a "$codon_efficiency_log"
             exit 1
