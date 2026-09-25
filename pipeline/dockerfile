@@ -36,7 +36,7 @@ WORKDIR /pipeline
 COPY . /pipeline/
 
 # Build ViennaRNA 1.6 logic
-WORKDIR /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6
+WORKDIR /pipeline/mRNA_binding/pita/Bin/ViennaRNA/ViennaRNA-1.6
 RUN chmod +x configure && \
     PATH=/usr/bin:/bin:/usr/sbin:/sbin ./configure --without-perl \
     CFLAGS="-std=gnu89 -g -O2 -fPIC -fcommon" \
@@ -45,21 +45,21 @@ RUN chmod +x configure && \
     PATH=/usr/bin:/bin:/usr/sbin:/sbin make
 
 # 6. RNAddG4 and RNAddG_compute Compilation
-WORKDIR /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs
+WORKDIR /pipeline/mRNA_binding/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs
 RUN gcc -DHAVE_CONFIG_H -I. -I. -I.. -I../H -std=gnu89 -g -O2 -fPIC \
     -MT RNAddG4.o -MD -MP -MF ".deps/RNAddG4.Po" -c -o RNAddG4.o RNAddG4.c && \
     gcc -std=gnu89 -g -O2 -fPIC -o RNAddG4 RNAddG4.o ../lib/libRNA.a -lm
 
-WORKDIR /pipeline/pita/lib
+WORKDIR /pipeline/mRNA_binding/pita/lib
 RUN g++ -std=c++11 RNAddG_compute.cpp -o RNAddG_compute_CPP
 
 # 7. Finalize permissions
 WORKDIR /pipeline
 RUN find /pipeline -type f -name "*.sh" -exec sed -i 's/\r$//' {} \; && \
     chmod +x /pipeline/*.sh \
-    /pipeline/miRanda/miranda \
-    /pipeline/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAddG4 \
-    /pipeline/pita/lib/RNAddG_compute_CPP \
+    /pipeline/mRNA_binding/miRanda/miranda \
+    /pipeline/mRNA_binding/pita/Bin/ViennaRNA/ViennaRNA-1.6/Progs/RNAddG4 \
+    /pipeline/mRNA_binding/pita/lib/RNAddG_compute_CPP \
     /pipeline/super_synonymous_signal_scoring_suite.sh
 
 # 8. Entrypoint

@@ -131,7 +131,7 @@ if [[ "$mRNA_file_found" == "True" ]]; then
         start_mirna=$(date +%s)
         # TODO make the convertMRNAFASTATargetScan.py and convertMiRNAFASTATargetScan.py scripts the same file
         mirna_log="${LOG_DIR}/log_miRNA.log"
-        bash run_miRNA_prediction.sh "$MOTIF_FILE" "$mRNA_seq_file" "$OUTPUT_DIR" > "$mirna_log" 2>&1
+        bash mRNA_binding/run_miRNA_prediction.sh "$MOTIF_FILE" "$mRNA_seq_file" "$OUTPUT_DIR" > "$mirna_log" 2>&1
         if [ $? -ne 0 ]; then
             echo "Error: miRNA prediction failed. See the log file: $mirna_log" | tee -a "$mirna_log"
             exit 1
