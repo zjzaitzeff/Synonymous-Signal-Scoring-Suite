@@ -141,7 +141,7 @@ case "$spliceai_annotation_name_lower" in
     *.gtf|*.gff|*.gff3)
         annotation_base="${spliceai_annotation_name%.*}"
         generated_spliceai_annotation="$INPUTS_FOLDER/${annotation_base}.spliceai_annotation.txt"
-        ANNOTATION_GENERATOR="$SCRIPT_DIR/create_spliceai_annonation_from_gff.py"
+        ANNOTATION_GENERATOR="$SCRIPT_DIR/splice_site/spliceai/create_spliceai_annonation_from_gff.py"
 
         if [[ ! -s "$generated_spliceai_annotation" ]]; then
             echo "Generating SpliceAI annotation from $SPLICEAI_ANNOTATION..."
