@@ -96,7 +96,7 @@ INPUT_FILE_NAME="${INPUT_FILE_NAME%.vcf}"
 
 # remove samples from the input VCF and replace chromosome IDs with RefSeq chromosome IDs
 NEW_INPUT_FILE="${INPUTS_FOLDER}/${INPUT_FILE_NAME}-samples-removed.vcf"
-CHROM_RENAME_FILE="${SCRIPT_DIR}/refseq_chrom_rename.tsv"
+CHROM_RENAME_FILE="${SCRIPT_DIR}/analysis/refseq_chrom_rename.tsv"
 bcftools view -G "$INPUT_FILE" -Ou | bcftools annotate --rename-chrs "$CHROM_RENAME_FILE" -Ov -o "$NEW_INPUT_FILE"
 
 # bgzip and index the VCF
@@ -120,13 +120,13 @@ fi
 #python vcf2fasta.py --vcf "inputs/syn_variants.vcf.gz" --fasta "ref/GCF_000001405.40_GRCh38.p14_genomic.fna" --gff "ref/GCF_000001405.40_genomic.gff" --out "outputs/inputs" --feat "mRNA,CDS" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant
 echo ""
 echo "Running vcf2fasta.py"
-vcf2fasta_cmd=(python vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "$REF_FASTA" --gff "$GFF" --out "$INPUTS_FOLDER" --feat "mRNA,CDS,transcript" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant)
+vcf2fasta_cmd=(python analysis/vcf2fasta.py --vcf "$BG_INPUT_FILE" --fasta "$REF_FASTA" --gff "$GFF" --out "$INPUTS_FOLDER" --feat "mRNA,CDS,transcript" --addref --skip --force --skipscaffoldcontigs --blend --mane --byvariant)
 printf '%q ' "${vcf2fasta_cmd[@]}"
 echo
 "${vcf2fasta_cmd[@]}"
 echo ""
-python prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER" "ncbi"
-python prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER" "chr"
+python analysis/prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER" "ncbi"
+python analysis/prep_single_variant_vcfs.py "$NEW_INPUT_FILE" "$INPUTS_FOLDER" "chr"
 echo ""
 
 # generate a SpliceAI annotation file if not using default GFF, putting it in the INPUTS_FOLDER
@@ -230,6 +230,6 @@ if [ "$SLURM" = True ] && [ ${#ALL_JOB_IDS[@]} -gt 0 ]; then
 fi
 
 echo "writing master summary"
-python master_summary.py "$OUTPUTS_FOLDER" "$RESULTS_FOLDER/master_summary.tsv"
+python analysis/master_summary.py "$OUTPUTS_FOLDER" "$RESULTS_FOLDER/master_summary.tsv"
 
 echo -e "\nAll done!"

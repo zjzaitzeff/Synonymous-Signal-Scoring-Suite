@@ -6,7 +6,7 @@
 import os
 import sys
 
-import helper
+import helper as helper
 
 def read_vcf(vcf_file, out_chrom_format="chr"):
     headers = []

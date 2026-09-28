@@ -66,7 +66,7 @@ if [[ "$mRNA_file_found" == "True" ]]; then
     # truncate mRNA to 500 bases surrounding the variant
     # TODO make this part optional
     echo "Truncating mRNA to $truncate_mRNA_num bases surrounding the variant"
-    python truncate_mRNA.py "$mRNA_seq_file" "$truncate_mRNA_num" "$OUTPUT_DIR"
+    python analysis/truncate_mRNA.py "$mRNA_seq_file" "$truncate_mRNA_num" "$OUTPUT_DIR"
     # get the name of the truncated mRNA file
     mRNA_seq_file_name=$(basename "$mRNA_seq_file" .fa)
     mRNA_seq_file="$OUTPUT_DIR/${mRNA_seq_file_name}_trunc${truncate_mRNA_num}.fa"
