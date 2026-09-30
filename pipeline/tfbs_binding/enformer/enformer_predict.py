@@ -37,7 +37,9 @@ if __name__ == "__main__":
     model_path = f"{path_to_script}/model"
     transform_path = f"{path_to_script}/transform/models_enformer.finetuned.SAD.robustscaler-PCA500-robustscaler.transform.pkl"
 
-    fasta_file = str(path_to_script.parent.parent / "ref" / "hg38.fa")
+    ref_fasta = path_to_script.parent.parent / "ref" / "hg38.fa"
+    fallback_fasta = path_to_script.parent.parent.parent / "hg38.fa"
+    fasta_file = str(ref_fasta if ref_fasta.exists() else fallback_fasta)
     targets_txt = f"{path_to_script}/targets_human.txt"
     df_targets = pd.read_csv(targets_txt, sep="\t")
 

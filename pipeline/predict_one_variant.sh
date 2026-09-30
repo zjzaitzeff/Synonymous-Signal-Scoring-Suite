@@ -200,6 +200,6 @@ echo ""
 
 # summary
 echo "Writing results summary for '$OUTPUT_DIR'..."
-python write_summary.py "$OUTPUT_DIR" "$CLINVAR_VCF"
+python analysis/write_summary.py "$OUTPUT_DIR" "$CLINVAR_VCF"
 
 exit 0
