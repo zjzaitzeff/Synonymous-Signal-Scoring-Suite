@@ -3,6 +3,7 @@
     1. Move unused files to the "old" folder
     2. Rename files so it's clearer which ones to run first, second, etc.
     3. Document the pipeline (I've written my process here, but we need a more generic process for the user, ideally with as few steps as possible)
+    4. Clean up comments throughout, including commented out code 
 2. Main pipeline
     1. Needs to download reference files automatically on first run if not present
     2. Remove commented out code and add any necessary comments
