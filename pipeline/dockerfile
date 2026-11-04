@@ -37,7 +37,9 @@ COPY . /pipeline/
 
 # Build ViennaRNA 1.6 logic
 WORKDIR /pipeline/mRNA_binding/pita/Bin/ViennaRNA/ViennaRNA-1.6
-RUN chmod +x configure && \
+RUN find . -name '*.o' -delete && \
+    find . -name '*.a' -delete && \
+    chmod +x configure && \
     PATH=/usr/bin:/bin:/usr/sbin:/sbin ./configure --without-perl \
     CFLAGS="-std=gnu89 -g -O2 -fPIC -fcommon" \
     CXXFLAGS="-std=c++03 -g -O2 -fPIC -include cstdio -include cstring" && \
@@ -66,14 +68,9 @@ RUN find /pipeline -type f -name "*.sh" -exec sed -i 's/\r$//' {} \; && \
 ENTRYPOINT ["/opt/conda/bin/conda", "run", "--no-capture-output", "-n", "synonymous-effects", "bash", "/pipeline/super_synonymous_signal_scoring_suite.sh"]
 
 
-#docker run --rm -v $(pwd)/../inputs_test:/app/inputs_test -v $(pwd)/../output_vienna:/app/output_vienna vienna /app/inputs_test/CDS-NP_056480.1-12-53315126-MANE.fa /app/output_vienna
-#/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/inputs_test/CDS-NP_056480.1-12-53315126-MANE.fa
-
 
 #build:
     #docker build -t pipeline_snv .
-#test input:
-
 # don't forget that you have to mount these two files
-#-v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/ref/hg38.fa -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/ref/hg38.fa.fai
-#docker run --rm -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/ref/hg38.fa -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/ref/hg38.fa.fai -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/enformer/model/variables:/pipeline/enformer/model/variables" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/ref/GCF_000001405.40_genomic.gff:/pipeline/ref/GCF_000001405.40_genomic.gff" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna:/pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa:/pipeline/spliceai/hg38.fa" -v "/Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" -v /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/more_testing:/pipeline/more_testing pipeline_snv -i /pipeline/more_testing/more_testing.vcf -o /pipeline/more_testing
+#-v pipeline_docker_prac/hg38.fa:/pipeline/ref/hg38.fa -v pipeline_docker_prac/hg38.fa.fai:/pipeline/ref/hg38.fa.fai
+#docker run --rm -v pipeline_docker_prac/hg38.fa:/pipeline/ref/hg38.fa -v pipeline_docker_prac/hg38.fa.fai:/pipeline/ref/hg38.fa.fai -v "pipeline/enformer/model/variables:/pipeline/enformer/model/variables" -v "ref/GCF_000001405.40_genomic.gff:/pipeline/ref/GCF_000001405.40_genomic.gff" -v "ref/GCF_000001405.40_GRCh38.p14_genomic.fna:/pipeline/ref/GCF_000001405.40_GRCh38.p14_genomic.fna" -v "hg38.fa:/pipeline/spliceai/hg38.fa" -v "hg38.fa.fai:/pipeline/spliceai/hg38.fa.fai" -v more_testing:/pipeline/more_testing pipeline_snv -i /pipeline/more_testing/more_testing.vcf -o /pipeline/more_testing
