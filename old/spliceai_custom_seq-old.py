@@ -8,13 +8,6 @@ from pkg_resources import resource_filename
 from spliceai.utils import one_hot_encode
 import numpy as np
 
-# TODO
-# 1. Take in a input FASTA file
-# 2. Read in each FASTA sequence
-# 2.1 Use a dictionary not a list (ID = key, seq = value)
-# 3. Make predictions for each sequence
-# 4. Output results for each sequence in a TSV
-
 
 input_sequence = 'CGATCTGACGTGGGTGTCATCGCATTATCGATATTGCAT'
 # Replace this with your custom sequence

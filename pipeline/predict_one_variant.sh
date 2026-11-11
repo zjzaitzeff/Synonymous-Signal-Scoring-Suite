@@ -1,8 +1,5 @@
 #!/bin/bash
-#supposedly the code below fixes spliceai
-# source syn_var_env/bin/activate
 export CUDA_VISIBLE_DEVICES=""
-#bash predict_one_variant.sh /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/inputs_test /Users/zkjz/Desktop/Coding/Bioinformatics/pipeline_docker_prac/outputs_test ref/miR_Family_Info_Human.fa 500
 
 #dir of variant
 INPUT_DIR="${1%/}"
@@ -203,3 +200,6 @@ echo "Writing results summary for '$OUTPUT_DIR'..."
 python analysis/write_summary.py "$OUTPUT_DIR" "$CLINVAR_VCF"
 
 exit 0
+
+#EX:
+#bash predict_one_variant.sh inputs_test pipeline_docker_prac/outputs_test ref/miR_Family_Info_Human.fa 500

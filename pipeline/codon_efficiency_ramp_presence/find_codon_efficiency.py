@@ -77,10 +77,6 @@ def get_rna_dict(dna_dict):
         for diff_codon in diff_codons:
             new_codon = ''
             for nucleotide in diff_codon:
-                # if nucleotide.upper() == "T":
-                #     nucleotide = "U"
-                #     new_codon += nucleotide
-                # else:
                 new_codon += nucleotide.upper()
             rna_codons.append(new_codon)
         rna_dict[seq_id] = rna_codons
