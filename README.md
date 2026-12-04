@@ -10,9 +10,14 @@ Some required files are too large for GitHub, so setup involves downloading them
 
 All commands below start from the repository root. Before you begin, open a terminal in the repository root and run:
 
+# Download repository
+Download the this repository from GitHub and place it in our desired location.
+
 # Create virtual enviornment
-conda env create -f environment.yml  
-conda activate synonymous-effects
+1. Enter the "pipeline" directory
+2. copy and past the following code into your terminal.
+3.      conda env create -f environment.yml  
+4.      conda activate synonymous-effects
 
 if the above .yml file does not work, replace it with local_env.yml.
 
@@ -21,57 +26,59 @@ if the above .yml file does not work, replace it with local_env.yml.
 Due to size issues not all the required files come with the GitHub. Please follow the following instructions to ensure you download the correct files and put them in the right places.
 
 # human genome
-
-cd pipeline/ref
-bash download_and_extract_ref_genbank.sh
-mv hg38.fa ../../
-mv hg38.fa.fai ../../
+Copy and paste the following code into your terminal.
+1. cd pipeline/ref
+2. bash download_and_extract_ref_genbank.sh
+3. mv hg38.fa ../../
+4. mv hg38.fa.fai ../../
 
 # GCF files
 
 From the main folder run:
-cd pipeline/ref
-bash download_and_extract_ref.sh
+1. cd pipeline/ref
+2. bash download_and_extract_ref.sh
 
 # Enformer variables
 
-With virtual environment:
-python -m pip install kagglehub
-python download_enformer_model.py
-cp <extracted_model_path>/variables/variables.data-00000-of-00001 model/variables 
+Within virtual environment:
+1. In tfbs_binding/enformer run
+2. python -m pip install kagglehub
+3. python download_enformer_model.py
+3.5.    This step will indicate the extracted model path
+4. cp <extracted_model_path>/variables/variables.data-00000-of-00001 model/variables 
 
 # hardware-specific ViennaRNA build files and programs for PITA
 
 In virtual environment:
-cd pipeline/mRNA_binding/pita/Bin/ViennaRNA/ViennaRNA-1.6
-./configure CFLAGS="-g -O2 -fgnu89-inline" --without-perl
-touch RNAforester/man/RNAforester.1
-make
+1. cd pipeline/mRNA_binding/pita/Bin/ViennaRNA/ViennaRNA-1.6
+2. ./configure CFLAGS="-g -O2 -fgnu89-inline" --without-perl
+3. touch RNAforester/man/RNAforester.1
+4. make
 
 Note: ViennaRNA must be compiled unto your computer and builds many tools this pipeline doesn't need. If there are errors it is likely the tools still works.
 
 # hardware-specific miRanda build files
 
 from main with the virtual enviornment:
-cd pipeline/mRNA_binding/miRanda/miRanda-3.3a
-./configure
-make CFLAGS="-fcommon"
+1. cd pipeline/mRNA_binding/miRanda/miRanda-3.3a
+2. ./configure
+3. make CFLAGS="-fcommon"
 
 # Vienna
-
-cd mRNA_secondary_structure
-mkdir Vienna
-cd Vienna
-curl -O https://www.tbi.univie.ac.at/RNA/download/sourcecode/2_7_x/ViennaRNA-2.7.0.tar.gz
-tar -zxvf ViennaRNA-2.7.0.tar.gz
-cd ViennaRNA-2.7.0
-./configure
-make
-sudo make install
+Copy and paste the following commands in your terminal:
+1. cd mRNA_secondary_structure
+2. mkdir Vienna
+3. cd Vienna
+4. curl -O https://www.tbi.univie.ac.at/RNA/download/sourcecode/2_7_x/ViennaRNA-2.7.0.tar.gz
+5. tar -zxvf ViennaRNA-2.7.0.tar.gz
+6. cd ViennaRNA-2.7.0
+7. ./configure
+8. make
+9. sudo make install
 
 # DOCKER SETUP
 ------------------------------------
-If running the the pipeline locally doesn't work or would if you would rather use a docker image, follow the steps after installation. 
+If running the the pipeline locally doesn't work or would if you would rather use a docker image, follow the steps after Docker installation. 
 You can find information on how to install docker here: https://www.docker.com/products/docker-desktop/
 ------------------------------------
 
