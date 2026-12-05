@@ -18,12 +18,7 @@ hg38.fa.fai
 /pipeline/ref/GCF_000001405.40_sequence_report.jsonl
 /pipeline/ref/GCF_000001405.40.gz
 /pipeline/ref/GCF_000001405.40.gz.tbi
-/pipeline/ref/hg38.ncbiRefSeq.gtf
-/pipeline/ref/snake/
-/pipeline/ref/clinvar.vcf
-/pipeline/ref/clinvar.vcf.gz
-/pipeline/ref/clinvar.vcf.gz.tbi
-/pipeline/enformer/model/variables/variables.data-00000-of-00001
+pipeline/tfbs_binding/enformer/model/variables/variables.data-00000-of-00001 
 
 # hardware-specific miRanda build files
 /pipeline/mRNA_binding/miRanda/miRanda-3.3a/config.log
@@ -120,4 +115,3 @@ hg38.fa.fai
 /more_testing/
 /more_testing2/
 /snake/
-pipeline/tfbs_binding/enformer/model/variables/variables.data-00000-of-00001 
