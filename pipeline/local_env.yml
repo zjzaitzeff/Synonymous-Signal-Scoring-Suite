@@ -14,6 +14,7 @@ dependencies:
   - wget
   - samtools
   - ncbi-datasets-cli
+  - unzip
   - pip:
       - joblib==1.5.3
       - keras==3.13.2
